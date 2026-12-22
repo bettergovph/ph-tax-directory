@@ -176,7 +176,7 @@ const CustomsDutyCalculator: React.FC = () => {
       </section>
 
       {/* Dutiable Value Section */}
-      <section className="ds-card p-4 sm:p-6" aria-labelledby="dutiable-heading">
+      <section className="ds-card reveal p-4 sm:p-6" aria-labelledby="dutiable-heading">
         <div className="mb-4 flex items-center gap-3 sm:mb-6">
           <Calculator className="size-5 text-ed-navy sm:size-6" aria-hidden />
           <h2 id="dutiable-heading">Dutiable value</h2>
@@ -266,7 +266,7 @@ const CustomsDutyCalculator: React.FC = () => {
       )}
 
       {/* Calculation Formulas */}
-      <aside className="ds-notice ds-notice-navy">
+      <aside className="ds-notice ds-notice-navy reveal">
         <div className="flex items-start gap-3">
           <Calculator className="mt-1 size-5 shrink-0 text-ed-navy" aria-hidden />
           <div>
@@ -281,7 +281,7 @@ const CustomsDutyCalculator: React.FC = () => {
       </aside>
 
       {/* Disclaimer */}
-      <aside className="ds-notice ds-notice-warning">
+      <aside className="ds-notice ds-notice-warning reveal">
         <div className="flex items-start gap-3">
           <AlertCircle className="mt-1 size-5 shrink-0 text-ed-warning" aria-hidden />
           <div>

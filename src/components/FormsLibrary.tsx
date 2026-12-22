@@ -184,7 +184,7 @@ const FormsLibrary: React.FC = () => {
         {filteredForms.map((form) => (
           <li
             key={form.formNumber}
-            className="ds-card cursor-pointer p-4 transition-colors hover:border-ed-navy sm:p-6"
+            className="ds-card reveal cursor-pointer p-4 hover:border-ed-navy sm:p-6"
             onClick={() => setSelectedForm(form)}
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -235,7 +235,7 @@ const FormsLibrary: React.FC = () => {
       )}
 
       {/* Additional Information */}
-      <aside className="ds-notice ds-notice-navy">
+      <aside className="ds-notice ds-notice-navy reveal">
         <h2 className="mb-2 text-lg md:text-xl">Need help?</h2>
         <p className="mb-3 text-sm text-ed-ink-2">
           For the most up-to-date forms and detailed instructions, visit the official BIR website.

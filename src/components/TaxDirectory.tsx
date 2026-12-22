@@ -6,6 +6,8 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { PageMasthead } from '@/components/layout/PageMasthead';
 import { getSection, sectionFromPath } from '@/data/sections';
+import { enterDelay } from '@/utils/enter';
+import { useReveal } from '@/hooks/useReveal';
 import TaxTypeSelector from '@/components/TaxTypeSelector';
 
 // Each section loads on demand, so a visitor only downloads the page they open.
@@ -44,6 +46,7 @@ const TaxDirectory: React.FC = () => {
 
   const activeSection = sectionFromPath(location.pathname);
   const section = getSection(activeSection);
+  useReveal(activeSection);
   const selectedTaxType = getCurrentTaxType();
 
   // Handle tax type change within calculators
@@ -101,7 +104,8 @@ const TaxDirectory: React.FC = () => {
     <div className="flex min-h-screen flex-col">
       <Header />
 
-      <main id="main-content" tabIndex={-1} className="flex-grow">
+      {/* Keyed by section so the page-load build replays on every section change. */}
+      <main key={activeSection} id="main-content" tabIndex={-1} className="flex-grow">
         <PageMasthead
           title={section.name}
           lede={section.description}
@@ -112,12 +116,12 @@ const TaxDirectory: React.FC = () => {
         />
 
         <div className="ds-container py-6 md:py-10">
-          <div className="mx-auto max-w-5xl space-y-6">
+          <div className="enter mx-auto max-w-5xl space-y-6" style={enterDelay(0.3)}>
             <Suspense fallback={<SectionLoading />}>
               {renderContent()}
             </Suspense>
 
-            <aside className="ds-notice ds-notice-warning" aria-labelledby="disclaimer-heading">
+            <aside className="ds-notice ds-notice-warning reveal" aria-labelledby="disclaimer-heading">
               <div className="flex items-start gap-3">
                 <Info className="mt-1 size-5 shrink-0 text-ed-warning" aria-hidden />
                 <div>

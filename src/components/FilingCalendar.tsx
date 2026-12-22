@@ -215,7 +215,7 @@ const FilingCalendar: React.FC = () => {
           const PriorityIcon = getPriorityIcon(deadline.priority);
 
           return (
-            <li key={deadline.id} className="ds-card grid gap-4 p-4 sm:p-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8">
+            <li key={deadline.id} className="ds-card reveal grid gap-4 p-4 sm:p-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8">
               <div className="md:border-r md:border-ed-rule md:pr-6">
                 <p className="ds-label">Due</p>
                 <p className="mt-1 flex items-start gap-2 font-serif-ed text-lg font-bold leading-snug text-ed-navy-ink">
@@ -264,7 +264,7 @@ const FilingCalendar: React.FC = () => {
       )}
 
       {/* Important Notes */}
-      <aside className="ds-notice ds-notice-warning">
+      <aside className="ds-notice ds-notice-warning reveal">
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-1 size-5 shrink-0 text-ed-warning" aria-hidden />
           <div>

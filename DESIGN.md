@@ -36,7 +36,7 @@ All tokens are under the `ed` namespace: `bg-ed-paper`, `text-ed-ink-2`, `border
 
 ### Status set (added for this project)
 
-These use BetterGov's own status scales (`success-*`, `warning-*` in [bettergovph/bettergov `src/index.css`](https://github.com/bettergovph/bettergov/blob/main/src/index.css)). Use them only when the color means something.
+These use BetterGov's own status scales (`success-*`, `warning-*`). Use them only when the color means something.
 
 | Token | Hex | BetterGov name | Use |
 | --- | --- | --- | --- |
@@ -80,7 +80,8 @@ Headings use `text-wrap: balance`. Use sentence case for headings and labels ("M
 ├ .site-strip            navy-2 bar: "A volunteer project by BetterGov.ph"
 ├ .site-header           sticky on lg+, 2px navy-ink bottom rule, the only shadow
 │   ├ .site-header-brand logo │ mono product name + tagline        [Contribute]
-│   └ .site-nav          section links (3px underline when active) · related BetterGov sites ↗
+│   ├ .site-nav          lg+: section links (3px underline when active) · related BetterGov sites ↗
+│   └ .site-mobile-menu  <lg: Menu button opens section rows + Contribute / About links
 ├ <main id="main-content">
 │   ├ .page-masthead     paper-2 band: mono context line, h1, lede
 │   └ .ds-container      content, max-w-5xl column, space-y-6
@@ -90,7 +91,7 @@ Headings use `text-wrap: balance`. Use sentence case for headings and labels ("M
 
 - **Container:** `.ds-container` = `max-w-page` (90rem), `px-4 md:px-6 xl:px-8`. Page content sits in a `max-w-5xl` column inside it.
 - **Spacing:** sections are `space-y-6`. Cards pad `p-4 sm:p-6`. Toolbars pad `p-3 md:p-5`.
-- **Nav:** every section in `SECTIONS` appears in the header nav and the footer's Explore column. Short names show below `xl`. The nav wraps on small screens, with no hamburger menu.
+- **Nav:** every section in `SECTIONS` appears in the header nav and the footer's Explore column. Short names show from `lg` up to `xl`. Below `lg` (1024px), the nav row and the Contribute button collapse into an outlined **☰ Menu** button (`site-menu-toggle`). It opens a full-width list (`site-mobile-menu`): one row per section, the current one marked navy, then Contribute and About links. The menu closes on Escape, which returns focus to the toggle, and after navigating. Set visibility on `ds-button` elements with utility classes (`lg:hidden`, `max-lg:hidden`) in the JSX, because component CSS loses to `.ds-button`'s `display`.
 - **Mastheads:** `PageMasthead` is the only place for an `h1`. Its title and lede come from `SECTIONS`. Use `variant="hero"` only for a front door.
 
 ## Shape
@@ -98,6 +99,18 @@ Headings use `text-wrap: balance`. Use sentence case for headings and labels ("M
 - **Square corners everywhere.** No `rounded-*`.
 - **Borders, not shadows.** Surfaces are flat with a 1px `ed-rule` border. The sticky header is the only element with a shadow.
 - **No gradients, glass or scale effects.** Hover changes color only: border goes navy, background goes navy-tint.
+
+## Motion
+
+Pages build in on load, and content builds in as it scrolls into view.
+
+- **`.enter`**: the element fades in while rising 28px, over 1s with `cubic-bezier(0.16, 1, 0.3, 1)`. It's CSS only and needs no JavaScript.
+- **Stagger:** `style={enterDelay(seconds)}` from `src/utils/enter.ts` sets `--d`. The page banner runs context label at 0s → title at 0.08s → lede at 0.2s → extra content at 0.3s → aside at 0.36s. The page content follows at 0.3s.
+- **Replays on every section change:** `<main>` is keyed by section in `TaxDirectory.tsx`. Switching tax type inside the calculators doesn't replay it.
+- **`.reveal`** (scroll build): `useReveal()` in `src/hooks/useReveal.ts` watches `#main-content`. Each `.reveal` element rises 32px and fades in the first time it scrolls into view. The hook marks it with a `data-revealed` attribute, not a class, because React rewrites `className` whenever a component changes its classes (for example an expanded card), which would hide it again. Anything already on screen when the page loads stays put. Elements added later, such as lazy-loaded sections or filtered lists, are picked up too. Use it on list cards, tax-rate tables, FAQ rows and notices. To stagger reveals, set `--reveal-d`, not `--d`: custom properties are inherited, so a parent `.enter`'s `--d` would delay every card inside it. Figures never count up.
+- **Not on interactive output:** don't put `.reveal` on calculator results or on content inside an expanding panel. Those must appear immediately.
+- **Reduced motion:** the global `prefers-reduced-motion` rule turns both off, and everything shows at once. Without JavaScript nothing is hidden, because `.reveal` only hides once `useReveal()` adds `.reveal-ready`.
+- Use motion only for these two builds. Don't animate figures, results or form feedback.
 
 ## Components
 

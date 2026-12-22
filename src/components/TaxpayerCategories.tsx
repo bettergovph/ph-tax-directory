@@ -113,7 +113,7 @@ const TaxpayerCategories: React.FC = () => {
         const isExpanded = selectedCategory === category.id;
 
         return (
-          <section key={category.id} className={`ds-card ${isExpanded ? 'border-ed-navy' : ''}`}>
+          <section key={category.id} className={`ds-card reveal ${isExpanded ? 'border-ed-navy' : ''}`}>
             <h2 className="text-[1.1875rem] md:text-xl">
               <button
                 type="button"

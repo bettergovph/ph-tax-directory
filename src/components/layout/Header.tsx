@@ -1,14 +1,39 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Github } from 'lucide-react';
+import { Github, Menu, X } from 'lucide-react';
 import { SECTIONS, sectionFromPath } from '@/data/sections';
+
+const REPOSITORY = 'https://github.com/bettergovph/ph-tax-directory';
 
 const betterGovSites = [
   { name: 'About BetterGov.ph', url: 'https://about.bettergov.ph' },
 ];
 
-/** Site strip, brand row and section nav. See DESIGN.md › Layout. */
+/**
+ * Site strip, brand row and section nav. See DESIGN.md › Layout.
+ * Below `lg` the nav row and Contribute button collapse into a Menu button,
+ * matching BetterGov.ph's masthead (bettergov src/components/v2/layout/MobileMenu.tsx).
+ */
 export function Header() {
-  const active = sectionFromPath(useLocation().pathname);
+  const { pathname } = useLocation();
+  const active = sectionFromPath(pathname);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Close the menu after navigating.
+  useEffect(() => setMenuOpen(false), [pathname]);
+
+  // Escape closes the menu and returns focus to the toggle.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      toggleRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   return (
     <>
@@ -29,15 +54,26 @@ export function Header() {
               </span>
             </Link>
             <a
-              href="https://github.com/bettergovph/ph-tax-directory"
+              href={REPOSITORY}
               target="_blank"
               rel="noopener noreferrer"
-              className="site-header-source ds-button ds-button-solid"
+              className="site-header-source ds-button ds-button-solid max-lg:hidden"
             >
               <Github className="size-4" aria-hidden />
               Contribute
               <span aria-hidden="true">↗</span>
             </a>
+            <button
+              ref={toggleRef}
+              type="button"
+              className="site-menu-toggle ds-button ds-button-ghost ds-button-sm lg:hidden"
+              aria-expanded={menuOpen}
+              aria-controls="site-mobile-menu"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X className="size-4" aria-hidden /> : <Menu className="size-4" aria-hidden />}
+              Menu
+            </button>
           </div>
           <nav aria-label="Main navigation" className="site-nav">
             <div className="site-nav-main">
@@ -56,6 +92,29 @@ export function Header() {
             </div>
           </nav>
         </div>
+
+        {menuOpen && (
+          <div id="site-mobile-menu" className="site-mobile-menu">
+            <div className="ds-container">
+              <nav aria-label="Main navigation" className="site-mobile-menu-list">
+                {SECTIONS.map(({ id, name, path }) => (
+                  <Link key={id} to={path} aria-current={active === id ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
+                    {name}
+                  </Link>
+                ))}
+              </nav>
+              <nav aria-label="More links" className="site-mobile-menu-utility">
+                <a href={REPOSITORY} target="_blank" rel="noopener noreferrer">
+                  <Github className="size-4" aria-hidden />
+                  Contribute<span aria-hidden="true">↗</span>
+                </a>
+                {betterGovSites.map(({ name, url }) => (
+                  <a key={url} href={url}>{name}<span aria-hidden="true">↗</span></a>
+                ))}
+              </nav>
+            </div>
+          </div>
+        )}
       </header>
     </>
   );

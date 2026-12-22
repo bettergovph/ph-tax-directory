@@ -70,7 +70,19 @@
   .site-brand-copy > span { @apply hidden text-[0.625rem] tracking-[0.09em] sm:block; }
   .site-header-source { @apply ml-auto px-3 sm:px-5; }
   .site-header-source:hover { @apply no-underline; }
-  .site-nav { @apply flex flex-wrap items-stretch justify-between gap-x-4; }
+  /* Below lg the nav row and Contribute collapse into a Menu button (as on bettergov.ph). */
+  /* Visibility is set with utilities in Header.tsx so it beats .ds-button's display. */
+  .site-menu-toggle { @apply ml-auto tracking-[0.08em]; }
+  .site-mobile-menu { @apply bg-ed-paper pb-4 pt-1 lg:hidden; }
+  .site-mobile-menu-list a { @apply flex min-h-12 w-full items-center border-b border-ed-rule py-3.5 text-[0.9375rem] font-medium text-ed-ink no-underline; }
+  .site-mobile-menu-list a:hover { @apply text-ed-navy no-underline; }
+  .site-mobile-menu-list a[aria-current='page'] { @apply border-l-[3px] border-l-ed-navy bg-ed-navy-tint pl-3 font-semibold text-ed-navy; }
+  .site-mobile-menu-list a:focus-visible { @apply -outline-offset-2; }
+  .site-mobile-menu-utility { @apply mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 pt-2 text-sm text-ed-ink-2; }
+  .site-mobile-menu-utility a { @apply inline-flex min-h-11 items-center gap-1.5 text-ed-ink-2 no-underline; }
+  .site-mobile-menu-utility a:hover { @apply text-ed-navy no-underline; }
+  .site-mobile-menu-utility a span { @apply text-ed-navy; }
+  .site-nav { @apply flex flex-wrap items-stretch justify-between gap-x-4 max-lg:hidden; }
   .site-nav-main, .site-nav-related { @apply flex flex-wrap items-stretch gap-x-1; }
   .site-nav-related { @apply w-full justify-between border-t border-ed-rule sm:ml-auto sm:w-auto sm:border-t-0; }
   .site-nav a { @apply inline-flex min-h-11 items-center gap-1.5 border-b-[3px] border-transparent px-2.5 font-serif-ed text-sm font-semibold text-ed-ink-2 no-underline md:min-h-[3.375rem] md:px-4; }
@@ -186,8 +198,31 @@
   .ds-check input { @apply size-4 shrink-0; }
 
   .skeleton { @apply block animate-pulse bg-ed-rule; }
+
+  /*
+    Page-load build, copied from bettergovph-about (src/styles/site.css › Builds).
+    Each .enter element rises 28px and fades in; --d staggers them (see utils/enter.ts).
+    The reduced-motion rule at the end of this file turns it off.
+  */
+  .enter { animation: site-enter 1s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--d, 0s); }
+  @keyframes site-enter { from { opacity: 0; transform: translate3d(0, 28px, 0); } }
+
+  /*
+    Scroll build, also from bettergovph-about. useReveal() adds .reveal-ready once it is
+    watching, so nothing is hidden before then; it sets [data-revealed] as each .reveal scrolls in
+    (an attribute, so React re-rendering className can't undo it).
+    Color transitions are listed too, so hover effects on revealed cards keep easing.
+  */
+  .reveal-ready .reveal:not([data-revealed]) { opacity: 0; transform: translate3d(0, 32px, 0); }
+  .reveal-ready .reveal {
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+      color 150ms, background-color 150ms, border-color 150ms;
+    /* Own variable: --d from a parent .enter is inherited and would delay every card. */
+    transition-delay: var(--reveal-d, 0s), var(--reveal-d, 0s), 0s, 0s, 0s;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+  .reveal-ready .reveal:not([data-revealed]) { opacity: 1; transform: none; }
 }

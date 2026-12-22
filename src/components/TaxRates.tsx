@@ -56,7 +56,7 @@ const TaxRates: React.FC = () => {
 
       {/* Tax Rates */}
       {filteredRates.map((taxRate, index) => (
-        <section key={index} className="ds-card p-4 sm:p-6" aria-labelledby={`rate-${index}`}>
+        <section key={index} className="ds-card reveal p-4 sm:p-6" aria-labelledby={`rate-${index}`}>
           <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2">
             <Badge variant="blue" size="sm">{taxRate.category}</Badge>
             <span className="flex items-center gap-1 font-mono-ed text-xs uppercase tracking-[0.08em] text-ed-ink-2">
@@ -148,7 +148,7 @@ const TaxRates: React.FC = () => {
       )}
 
       {/* Important Notes */}
-      <aside className="ds-notice ds-notice-warning">
+      <aside className="ds-notice ds-notice-warning reveal">
         <div className="flex items-start gap-3">
           <Info className="mt-1 size-5 shrink-0 text-ed-warning" aria-hidden />
           <div>

@@ -108,7 +108,7 @@ const VATCalculator: React.FC = () => {
         </div>
       </section>
 
-      <aside className="ds-notice ds-notice-navy">
+      <aside className="ds-notice ds-notice-navy reveal">
         <div className="flex items-start gap-3">
           <FileText className="mt-1 size-5 shrink-0 text-ed-navy" aria-hidden />
           <div>

@@ -267,7 +267,7 @@ const FreelancerTaxCalculator: React.FC = () => {
       )}
 
       {/* Important Information */}
-      <aside className="ds-notice ds-notice-navy">
+      <aside className="ds-notice ds-notice-navy reveal">
         <div className="flex items-start gap-3">
           <Receipt className="mt-1 size-5 shrink-0 text-ed-navy" aria-hidden />
           <div>
@@ -297,7 +297,7 @@ const FreelancerTaxCalculator: React.FC = () => {
       </aside>
 
       {/* Disclaimer */}
-      <aside className="ds-notice ds-notice-warning">
+      <aside className="ds-notice ds-notice-warning reveal">
         <div className="flex items-start gap-3">
           <AlertCircle className="mt-1 size-5 shrink-0 text-ed-warning" aria-hidden />
           <div>

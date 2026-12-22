@@ -98,7 +98,7 @@ const FAQs: React.FC = () => {
           const answer = language === 'fil' && faq.answerFil ? faq.answerFil : faq.answer;
 
           return (
-            <div key={faq.id} className="border-b border-ed-rule">
+            <div key={faq.id} className="reveal border-b border-ed-rule">
               <h2 className="text-base md:text-lg">
                 <button
                   type="button"
@@ -166,7 +166,7 @@ const FAQs: React.FC = () => {
       )}
 
       {/* Additional Help */}
-      <aside className="ds-notice ds-notice-navy">
+      <aside className="ds-notice ds-notice-navy reveal">
         <h2 className="mb-2 text-lg md:text-xl">Still have questions?</h2>
         <p className="mb-3 text-sm text-ed-ink-2">
           Can't find the answer you're looking for? Visit the official BIR website or contact your local Revenue District Office for assistance.
