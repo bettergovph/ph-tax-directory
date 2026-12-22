@@ -49,6 +49,14 @@ A comprehensive tax directory and calculator for the Philippines, featuring mode
 - `npm run lint` - Run ESLint to check code quality
 - `npm run preview` - Preview production build locally
 
+## Design System
+
+The look follows the [BetterGov.ph design system](https://bettergov.ph/design). See [DESIGN.md](DESIGN.md) for tokens, type, layout, components and rules.
+
+- **Tokens** are in `src/design/tokens.ts` and exposed as Tailwind `ed-*` colors. Use them instead of Tailwind's default palette.
+- **Component styles** are in `src/index.css`. Layout components are in `src/components/layout/`, primitives in `src/components/ui/`.
+- **Red is for form errors only.** Success and warning colors are for status only.
+
 ## Contributing
 
 1. Fork the repository

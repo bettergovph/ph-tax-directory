@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { DollarSign, FileText, TrendingDown, TrendingUp } from 'lucide-react';
+import { DeductionRow } from '@/components/ui';
 import { calculateTax } from '@/utils/taxCalculator';
 import { TaxCalculation } from '@/types/tax';
 
@@ -34,125 +35,107 @@ const CompensationTaxCalculator: React.FC = () => {
     <>
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         {/* Input Section */}
-        <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
-          <div className="flex items-center gap-3 mb-4 sm:mb-6">
-            <DollarSign className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
-            <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Monthly Gross Salary</h2>
+        <section className="ds-card p-4 sm:p-6" aria-labelledby="salary-heading">
+          <div className="mb-4 flex items-center gap-3 sm:mb-6">
+            <DollarSign className="size-5 text-ed-navy sm:size-6" aria-hidden />
+            <h2 id="salary-heading">Monthly gross salary</h2>
           </div>
 
           <div className="space-y-4">
-            <div>
-              <label htmlFor="salary" className="block text-sm font-medium text-gray-700 mb-2">
-                Enter your monthly gross salary
-              </label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-base sm:text-lg">
-                  ₱
-                </span>
+            <div className="ds-field">
+              <label htmlFor="salary">Enter your monthly gross salary</label>
+              <div className="ds-input-affix">
+                <span aria-hidden="true">₱</span>
                 <input
                   type="text"
+                  inputMode="decimal"
                   id="salary"
                   value={salary}
                   onChange={handleSalaryChange}
                   placeholder="50,000"
-                  className="w-full pl-8 pr-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-base sm:text-lg transition-colors"
+                  aria-describedby="salary-hint"
+                  className="ds-input"
                 />
               </div>
-              <p className="mt-2 text-xs sm:text-sm text-gray-500">
-                Enter your monthly gross salary before deductions
-              </p>
+              <p id="salary-hint">Enter your monthly gross salary before deductions</p>
             </div>
 
             {calculation && (
-              <div className="bg-blue-50 rounded-lg p-3 sm:p-4">
-                <h3 className="font-medium text-blue-900 mb-2 text-sm sm:text-base">Tax Bracket</h3>
-                <p className="text-blue-700 text-sm sm:text-base">{calculation.taxBracket}</p>
-                <p className="text-xs sm:text-sm text-blue-600 mt-1">
-                  Annual Taxable Income: {formatCurrency(calculation.annualTaxableIncome)}
+              <div className="ds-result">
+                <p className="ds-label">Tax bracket</p>
+                <p className="mt-1 font-semibold text-ed-ink">{calculation.taxBracket}</p>
+                <p className="mt-1 text-sm text-ed-ink-2">
+                  Annual taxable income: <span className="ds-figure font-semibold text-ed-ink">{formatCurrency(calculation.annualTaxableIncome)}</span>
                 </p>
               </div>
             )}
           </div>
-        </div>
+        </section>
 
         {/* Results Section */}
         {calculation && (
-          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
-            <div className="flex items-center gap-3 mb-4 sm:mb-6">
-              <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
-              <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Calculation Results</h2>
+          <section className="ds-card p-4 sm:p-6" aria-labelledby="results-heading" aria-live="polite">
+            <div className="mb-4 flex items-center gap-3 sm:mb-6">
+              <FileText className="size-5 text-ed-navy sm:size-6" aria-hidden />
+              <h2 id="results-heading">Calculation results</h2>
             </div>
 
             <div className="space-y-4">
-              <div className="flex justify-between items-center py-2">
-                <span className="text-sm sm:text-base text-gray-600">Gross Monthly Salary</span>
-                <span className="font-medium text-gray-900 text-sm sm:text-base">{formatCurrency(calculation.grossSalary)}</span>
+              <div className="flex items-baseline justify-between gap-2 py-2">
+                <span className="text-ed-ink-2">Gross monthly salary</span>
+                <span className="ds-figure font-semibold">{formatCurrency(calculation.grossSalary)}</span>
               </div>
 
-              <div className="border-t pt-3">
-                <h3 className="font-medium text-gray-700 mb-2 flex items-center gap-2 text-sm sm:text-base">
-                  <TrendingDown className="w-4 h-4 text-red-500" />
-                  Monthly Deductions
+              <div className="border-t border-ed-rule pt-3">
+                <h3 className="mb-2 flex items-center gap-2 text-base">
+                  <TrendingDown className="size-4 text-ed-ink-2" aria-hidden />
+                  Monthly deductions
                 </h3>
 
-                <div className="space-y-2 ml-4 sm:ml-6">
-                  <div className="flex justify-between items-center text-xs sm:text-sm">
-                    <span className="text-gray-600 pr-2">SSS Contribution (5.0%)</span>
-                    <span className="text-red-600 text-right">-{formatCurrency(calculation.sssContribution)}</span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs sm:text-sm">
-                    <span className="text-gray-600 pr-2">PhilHealth (2.5%)</span>
-                    <span className="text-red-600 text-right">-{formatCurrency(calculation.philHealthContribution)}</span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs sm:text-sm">
-                    <span className="text-gray-600 pr-2">Pag-IBIG</span>
-                    <span className="text-red-600 text-right">-{formatCurrency(calculation.pagibigContribution)}</span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs sm:text-sm">
-                    <span className="text-gray-600 pr-2">Income Tax</span>
-                    <span className="text-red-600 text-right">-{formatCurrency(calculation.monthlyTax)}</span>
-                  </div>
-                </div>
+                <dl className="ml-4 space-y-2 sm:ml-6">
+                  <DeductionRow label="SSS contribution (5.0%)" value={formatCurrency(calculation.sssContribution)} />
+                  <DeductionRow label="PhilHealth (2.5%)" value={formatCurrency(calculation.philHealthContribution)} />
+                  <DeductionRow label="Pag-IBIG" value={formatCurrency(calculation.pagibigContribution)} />
+                  <DeductionRow label="Income tax" value={formatCurrency(calculation.monthlyTax)} />
+                </dl>
 
-                <div className="flex justify-between items-center py-2 mt-3 border-t">
-                  <span className="text-sm sm:text-base text-gray-600">Total Deductions</span>
-                  <span className="font-medium text-red-600 text-sm sm:text-base">-{formatCurrency(calculation.totalContributions + calculation.monthlyTax)}</span>
+                <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-ed-rule py-2">
+                  <span className="text-ed-ink-2">Total deductions</span>
+                  <span className="ds-figure font-semibold">−{formatCurrency(calculation.totalContributions + calculation.monthlyTax)}</span>
                 </div>
               </div>
 
-              <div className="border-t pt-3">
-                <div className="flex justify-between items-center py-2">
-                  <span className="text-base sm:text-lg font-semibold text-gray-900 flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
-                    <span className="pr-2">Net Monthly Salary</span>
-                  </span>
-                  <span className="text-lg sm:text-xl font-bold text-green-600">{formatCurrency(calculation.netSalary)}</span>
-                </div>
+              <div className="ds-result ds-result-total flex items-baseline justify-between gap-2">
+                <span className="flex items-center gap-2 font-serif-ed text-lg font-semibold">
+                  <TrendingUp className="size-5 text-ed-navy" aria-hidden />
+                  Net monthly salary
+                </span>
+                <span className="ds-figure text-xl font-bold text-ed-navy-ink sm:text-2xl">{formatCurrency(calculation.netSalary)}</span>
               </div>
             </div>
-          </div>
+          </section>
         )}
       </div>
 
       {/* Additional Information */}
       {calculation && (
-        <div className="mt-6 sm:mt-8 bg-white rounded-xl shadow-lg p-4 sm:p-6">
-          <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Annual Summary</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <div className="text-center p-3 sm:p-4 bg-blue-50 rounded-lg">
-              <p className="text-xs sm:text-sm text-blue-600 font-medium">Gross Annual Salary</p>
-              <p className="text-lg sm:text-xl font-bold text-blue-900 mt-1">{formatCurrency(calculation.annualSalary)}</p>
+        <section className="ds-card p-4 sm:p-6" aria-labelledby="annual-heading">
+          <h3 id="annual-heading" className="mb-3 sm:mb-4">Annual summary</h3>
+          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+            <div className="ds-result">
+              <dt className="ds-label">Gross annual salary</dt>
+              <dd className="ds-figure mt-1 text-xl font-bold">{formatCurrency(calculation.annualSalary)}</dd>
             </div>
-            <div className="text-center p-3 sm:p-4 bg-red-50 rounded-lg">
-              <p className="text-xs sm:text-sm text-red-600 font-medium">Annual Tax</p>
-              <p className="text-lg sm:text-xl font-bold text-red-900 mt-1">{formatCurrency(calculation.annualTax)}</p>
+            <div className="ds-result">
+              <dt className="ds-label">Annual tax</dt>
+              <dd className="ds-figure mt-1 text-xl font-bold">{formatCurrency(calculation.annualTax)}</dd>
             </div>
-            <div className="text-center p-3 sm:p-4 bg-green-50 rounded-lg">
-              <p className="text-xs sm:text-sm text-green-600 font-medium">Net Annual Salary</p>
-              <p className="text-lg sm:text-xl font-bold text-green-900 mt-1">{formatCurrency(calculation.netSalary * 12)}</p>
+            <div className="ds-result ds-result-total">
+              <dt className="ds-label">Net annual salary</dt>
+              <dd className="ds-figure mt-1 text-xl font-bold text-ed-navy-ink">{formatCurrency(calculation.netSalary * 12)}</dd>
             </div>
-          </div>
-        </div>
+          </dl>
+        </section>
       )}
     </>
   );

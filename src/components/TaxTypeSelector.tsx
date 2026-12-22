@@ -11,53 +11,52 @@ interface TaxTypeSelectorProps {
 const getIcon = (type: TaxType) => {
   switch (type) {
     case 'compensation':
-      return <User className="w-5 h-5" />;
+      return <User className="size-5" aria-hidden />;
     case 'vat':
-      return <FileText className="w-5 h-5" />;
+      return <FileText className="size-5" aria-hidden />;
     default:
-      return <Calculator className="w-5 h-5" />;
+      return <Calculator className="size-5" aria-hidden />;
   }
 };
 
 const TaxTypeSelector: React.FC<TaxTypeSelectorProps> = ({ selectedType, onTypeChange }) => {
   return (
-    <Card className="mb-4 sm:mb-6">
-      <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-3 sm:mb-4">Select Tax Type</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {TAX_TYPES.map((taxType) => (
-          <button
-            key={taxType.id}
-            onClick={() => onTypeChange(taxType.id)}
-            className={`p-3 sm:p-4 rounded-lg border-2 transition-all duration-200 text-left hover:shadow-md active:scale-95 ${selectedType === taxType.id
-              ? 'border-blue-500 bg-blue-50 shadow-md'
-              : 'border-gray-200 hover:border-blue-300'
-              }`}
-          >
-            <div className="flex items-start gap-2 sm:gap-3">
-              <div className={`flex-shrink-0 ${selectedType === taxType.id ? 'text-blue-600' : 'text-gray-500'
-                }`}>
-                {getIcon(taxType.id)}
+    <Card>
+      <h2 className="mb-3 sm:mb-4">Select tax type</h2>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {TAX_TYPES.map((taxType) => {
+          const selected = selectedType === taxType.id;
+          return (
+            <button
+              key={taxType.id}
+              type="button"
+              onClick={() => onTypeChange(taxType.id)}
+              aria-pressed={selected}
+              className="ds-choice"
+            >
+              <div className="flex items-start gap-2 sm:gap-3">
+                <div className={selected ? 'shrink-0 text-ed-navy' : 'shrink-0 text-ed-ink-2'}>
+                  {getIcon(taxType.id)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className={`mb-1 text-sm sm:text-base ${selected ? 'text-ed-navy-ink' : 'text-ed-ink'}`}>
+                    {taxType.name}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-ed-ink-2 sm:text-sm">
+                    {taxType.description}
+                  </p>
+                  {taxType.rate && (
+                    <div className="mt-2">
+                      <Badge variant={selected ? 'blue' : 'gray'} size="sm">
+                        {taxType.rate}
+                      </Badge>
+                    </div>
+                  )}
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <h3 className={`font-medium text-sm sm:text-base mb-1 ${selectedType === taxType.id ? 'text-blue-900' : 'text-gray-900'
-                  }`}>
-                  {taxType.name}
-                </h3>
-                <p className={`text-xs sm:text-sm leading-relaxed ${selectedType === taxType.id ? 'text-blue-700' : 'text-gray-600'
-                  }`}>
-                  {taxType.description}
-                </p>
-                {taxType.rate && (
-                  <div className="mt-2">
-                    <Badge variant={selectedType === taxType.id ? 'blue' : 'gray'} size="sm">
-                      {taxType.rate}
-                    </Badge>
-                  </div>
-                )}
-              </div>
-            </div>
-          </button>
-        ))}
+            </button>
+          );
+        })}
       </div>
     </Card>
   );

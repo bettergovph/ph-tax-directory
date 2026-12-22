@@ -2,44 +2,35 @@ import React from 'react';
 import { cn } from '@/utils/cn';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+  /**
+   * Status colors carry meaning only (DESIGN.md › Color). `green` = success, `yellow` = warning.
+   * `red` maps to warning because red is reserved for form errors. `purple` and `gray` are neutral.
+   */
   variant?: 'default' | 'blue' | 'green' | 'yellow' | 'red' | 'purple' | 'gray';
   size?: 'sm' | 'md';
   children: React.ReactNode;
 }
 
+const variants: Record<NonNullable<BadgeProps['variant']>, string> = {
+  default: '',
+  gray: '',
+  purple: '',
+  blue: 'ds-flag-navy',
+  green: 'ds-flag-success',
+  yellow: 'ds-flag-warning',
+  red: 'ds-flag-warning',
+};
+
 const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ className, variant = 'default', size = 'md', children, ...props }, ref) => {
-    return (
-      <span
-        className={cn(
-          // Base styles
-          'inline-flex items-center gap-1 rounded-full font-medium whitespace-nowrap',
-
-          // Size variants
-          {
-            'px-2 py-1 text-xs': size === 'sm',
-            'px-2.5 py-1 text-sm': size === 'md',
-          },
-
-          // Color variants
-          {
-            'bg-gray-100 text-gray-800': variant === 'default' || variant === 'gray',
-            'bg-blue-100 text-blue-800': variant === 'blue',
-            'bg-green-100 text-green-800': variant === 'green',
-            'bg-yellow-100 text-yellow-800': variant === 'yellow',
-            'bg-red-100 text-red-800': variant === 'red',
-            'bg-purple-100 text-purple-800': variant === 'purple',
-          },
-
-          className
-        )}
-        ref={ref}
-        {...props}
-      >
-        {children}
-      </span>
-    );
-  }
+  ({ className, variant = 'default', size = 'md', children, ...props }, ref) => (
+    <span
+      ref={ref}
+      className={cn('ds-flag whitespace-nowrap', variants[variant], size === 'md' && 'text-[0.6875rem]', className)}
+      {...props}
+    >
+      {children}
+    </span>
+  )
 );
 
 Badge.displayName = 'Badge';

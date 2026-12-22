@@ -1,9 +1,11 @@
 import React from 'react';
 import { useLocation, useParams, useNavigate } from 'react-router-dom';
-import { Calculator, Info } from 'lucide-react';
-import { TaxType } from '@/types/tax';
-import { DirectorySection } from '@/types/directory';
-import Navigation from '@/components/Navigation';
+import { Info } from 'lucide-react';
+import { TaxType, TAX_TYPES } from '@/types/tax';
+import { Header } from '@/components/layout/Header';
+import { Footer } from '@/components/layout/Footer';
+import { PageMasthead } from '@/components/layout/PageMasthead';
+import { getSection, sectionFromPath } from '@/data/sections';
 import TaxTypeSelector from '@/components/TaxTypeSelector';
 import CompensationTaxCalculator from '@/components/CompensationTaxCalculator';
 import VATCalculator from '@/components/VATCalculator';
@@ -14,21 +16,11 @@ import FormsLibrary from '@/components/FormsLibrary';
 import FilingCalendar from '@/components/FilingCalendar';
 import TaxRates from '@/components/TaxRates';
 import FAQs from '@/components/FAQs';
-import Footer from './Footer';
 
 const TaxDirectory: React.FC = () => {
   const location = useLocation();
   const { taxType } = useParams<{ taxType?: string }>();
   const navigate = useNavigate();
-
-  // Determine current section from pathname
-  const getCurrentSection = (): DirectorySection => {
-    const path = location.pathname.slice(1); // Remove leading slash
-    const section = path.split('/')[0];
-
-    const validSections: DirectorySection[] = ['tax-calculators', 'taxpayer-categories', 'forms-library', 'filing-calendar', 'tax-rates', 'faqs'];
-    return validSections.includes(section as DirectorySection) ? section as DirectorySection : 'tax-calculators';
-  };
 
   // Determine current tax type from URL parameter or default
   const getCurrentTaxType = (): TaxType => {
@@ -38,7 +30,8 @@ const TaxDirectory: React.FC = () => {
     return 'compensation';
   };
 
-  const activeSection = getCurrentSection();
+  const activeSection = sectionFromPath(location.pathname);
+  const section = getSection(activeSection);
   const selectedTaxType = getCurrentTaxType();
 
   // Handle tax type change within calculators
@@ -90,32 +83,43 @@ const TaxDirectory: React.FC = () => {
     }
   };
 
+  const taxTypeName = TAX_TYPES.find((t) => t.id === selectedTaxType)?.name;
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex flex-col">
-      {/* Navigation */}
-      <Navigation />
+    <div className="flex min-h-screen flex-col">
+      <Header />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-grow">
+      <main id="main-content" tabIndex={-1} className="flex-grow">
+        <PageMasthead
+          title={section.name}
+          lede={section.description}
+          context={{
+            left: activeSection === 'tax-calculators' && taxTypeName ? `Tax calculators · ${taxTypeName}` : 'PH Tax Directory',
+            right: 'For general information',
+          }}
+        />
 
-        {/* Dynamic Content */}
-        {renderContent()}
+        <div className="ds-container py-6 md:py-10">
+          <div className="mx-auto max-w-5xl space-y-6">
+            {renderContent()}
 
-        {/* Disclaimer */}
-        <div className="mt-6 sm:mt-8 bg-yellow-50 border border-yellow-200 rounded-xl p-4 sm:p-6">
-          <div className="flex items-start gap-3">
-            <Info className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0" />
-            <div>
-              <h4 className="font-medium text-yellow-800 mb-2">Important Disclaimer</h4>
-              <p className="text-xs sm:text-sm text-yellow-700 leading-relaxed">
-                This platform is intended for general informational and educational purposes only.
-                It does not provide official tax, legal, or financial advice and should not be relied upon as a substitute for
-                guidance from the <a href="https://www.bir.gov.ph/" target="_blank" rel="noopener noreferrer" className="text-yellow-800 hover:text-yellow-900 underline font-medium">Bureau of Internal Revenue (BIR)</a> or a licensed professional.
-                For advice specific to your situation, please consult the appropriate government agency or a qualified tax advisor.
-              </p>
-            </div>
+            <aside className="ds-notice ds-notice-warning" aria-labelledby="disclaimer-heading">
+              <div className="flex items-start gap-3">
+                <Info className="mt-1 size-5 shrink-0 text-ed-warning" aria-hidden />
+                <div>
+                  <h2 id="disclaimer-heading" className="mb-2 text-lg md:text-lg">Important disclaimer</h2>
+                  <p className="text-sm text-ed-ink-2">
+                    This platform is intended for general informational and educational purposes only.
+                    It does not provide official tax, legal, or financial advice and should not be relied upon as a substitute for
+                    guidance from the <a href="https://www.bir.gov.ph/" target="_blank" rel="noopener noreferrer" className="text-ed-ink">Bureau of Internal Revenue (BIR)</a> or a licensed professional.
+                    For advice specific to your situation, please consult the appropriate government agency or a qualified tax advisor.
+                  </p>
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
-      </div>
+      </main>
       <Footer />
     </div>
   );

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { HelpCircle, Search, ChevronDown, ChevronUp, Globe, FileText } from 'lucide-react';
+import { HelpCircle, Search, ChevronDown, Globe, FileText } from 'lucide-react';
 import { FAQS } from '@/data/faqs';
-import { Button, Badge, Card, CardHeader, CardTitle, CardDescription } from '@/components/ui';
+import { Button, Badge } from '@/components/ui';
 
 const FAQs: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -37,180 +37,144 @@ const FAQs: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <Card>
-        <CardHeader>
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-            <HelpCircle className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" />
-          </div>
-          <div>
-            <CardTitle className="text-xl sm:text-2xl font-bold">Frequently Asked Questions</CardTitle>
-            <CardDescription>Common tax questions answered in plain language</CardDescription>
-          </div>
-        </CardHeader>
-
-        {/* Language Toggle */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mb-4">
-          <div className="flex items-center gap-2">
-            <Globe className="w-4 h-4 text-gray-600" />
-            <span className="text-sm sm:text-base font-medium text-gray-700">Language:</span>
-          </div>
-          <div className="flex bg-gray-100 rounded-lg p-1">
-            <Button
-              variant="toggle"
-              size="sm"
-              active={language === 'en'}
-              onClick={() => setLanguage('en')}
-              className="px-3 py-1.5 sm:py-1 rounded-md"
-            >
+      {/* Language, search and filter */}
+      <div className="space-y-4 border border-ed-rule bg-ed-paper-2 p-3 md:p-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+          <p id="faq-language-label" className="flex items-center gap-2 text-sm font-semibold text-ed-ink">
+            <Globe className="size-4 text-ed-ink-2" aria-hidden />
+            Language
+          </p>
+          <div className="flex gap-2" role="group" aria-labelledby="faq-language-label">
+            <Button variant="toggle" size="sm" active={language === 'en'} onClick={() => setLanguage('en')}>
               English
             </Button>
-            <Button
-              variant="toggle"
-              size="sm"
-              active={language === 'fil'}
-              onClick={() => setLanguage('fil')}
-              className="px-3 py-1.5 sm:py-1 rounded-md"
-            >
+            <Button variant="toggle" size="sm" active={language === 'fil'} onClick={() => setLanguage('fil')}>
               Filipino
             </Button>
           </div>
         </div>
 
-        {/* Search and Filter */}
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-            <input
-              type="text"
-              placeholder="Search questions, answers, or tags..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 sm:py-2 text-base sm:text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+          <div className="ds-field flex-1">
+            <label htmlFor="faq-search">Search questions</label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ed-ink-2" aria-hidden />
+              <input
+                id="faq-search"
+                type="search"
+                placeholder="Questions, answers, or tags"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="ds-input pl-10"
+              />
+            </div>
           </div>
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="px-3 py-2.5 sm:py-2 text-base sm:text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          >
-            {categories.map(category => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+          <div className="ds-field">
+            <label htmlFor="faq-category">Category</label>
+            <select
+              id="faq-category"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="ds-input"
+            >
+              {categories.map(category => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-      </Card>
+        <p className="text-xs text-ed-ink-2 md:text-sm" aria-live="polite">
+          Showing {filteredFAQs.length} of {FAQS.length} questions
+        </p>
+      </div>
 
       {/* FAQs */}
-      <div className="space-y-4">
+      <div className="border-t border-ed-ink">
         {filteredFAQs.map((faq) => {
           const isExpanded = expandedFAQ === faq.id;
           const question = language === 'fil' && faq.questionFil ? faq.questionFil : faq.question;
           const answer = language === 'fil' && faq.answerFil ? faq.answerFil : faq.answer;
 
           return (
-            <Card key={faq.id} padding="none" className="overflow-hidden">
-              {/* Question */}
-              <button
-                onClick={() => toggleFAQ(faq.id)}
-                className="w-full p-4 sm:p-6 text-left hover:bg-gray-50 transition-colors"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <h3 className="text-base sm:text-lg font-semibold text-gray-900 pr-2 sm:pr-4 leading-relaxed">
-                      {question}
-                    </h3>
-                    <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-2 sm:mt-3">
-                      {faq.tags.map((tag, index) => (
-                        <Badge key={index} variant="gray" size="sm">
-                          {tag}
-                        </Badge>
-                      ))}
+            <div key={faq.id} className="border-b border-ed-rule">
+              <h2 className="text-base md:text-lg">
+                <button
+                  type="button"
+                  onClick={() => toggleFAQ(faq.id)}
+                  aria-expanded={isExpanded}
+                  aria-controls={`faq-${faq.id}`}
+                  className="w-full py-4 text-left transition-colors hover:text-ed-navy sm:py-5"
+                >
+                  <span className="flex items-start justify-between gap-4">
+                    <span className="flex-1">
+                      <span className="block leading-snug">{question}</span>
+                      <span className="mt-2 flex flex-wrap gap-1.5 sm:mt-3">
+                        {faq.tags.map((tag, index) => (
+                          <Badge key={index} variant="gray" size="sm">{tag}</Badge>
+                        ))}
+                      </span>
+                    </span>
+                    <ChevronDown className={`mt-1 size-5 shrink-0 text-ed-navy transition-transform ${isExpanded ? 'rotate-180' : ''}`} aria-hidden />
+                  </span>
+                </button>
+              </h2>
+
+              {isExpanded && (
+                <div id={`faq-${faq.id}`} className="pb-5">
+                  <p className="mb-4 max-w-3xl text-ed-ink-2">{answer}</p>
+
+                  {faq.relatedForms && faq.relatedForms.length > 0 && (
+                    <div className="border-t border-ed-rule pt-3">
+                      <h3 className="mb-2 flex items-center gap-2 text-sm">
+                        <FileText className="size-4 text-ed-navy" aria-hidden />
+                        Related forms
+                      </h3>
+                      <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                        {faq.relatedForms.map((form, index) => (
+                          <Badge key={index} variant="blue" size="sm">BIR Form {form}</Badge>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                  {isExpanded ? (
-                    <ChevronUp className="w-5 h-5 text-gray-400 flex-shrink-0" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-gray-400 flex-shrink-0" />
+                  )}
+
+                  {((language === 'en' && faq.answerFil) || (language === 'fil' && faq.answer !== answer)) && (
+                    <div className="mt-4 border-l-2 border-ed-rule-strong bg-ed-paper-2 p-3">
+                      <p className="ds-label mb-1 flex items-center gap-2">
+                        <Globe className="size-3.5" aria-hidden />
+                        {language === 'en' ? 'Filipino translation' : 'English translation'}
+                      </p>
+                      <p className="text-sm text-ed-ink-2" lang={language === 'en' ? 'fil' : 'en'}>
+                        {language === 'en' ? faq.answerFil : faq.answer}
+                      </p>
+                    </div>
                   )}
                 </div>
-              </button>
-
-              {/* Answer */}
-              {isExpanded && (
-                <div className="px-4 sm:px-6 pb-4 sm:pb-6 border-t border-gray-100">
-                  <div className="pt-3 sm:pt-4">
-                    <p className="text-sm sm:text-base text-gray-700 leading-relaxed mb-4">
-                      {answer}
-                    </p>
-
-                    {/* Related Forms */}
-                    {faq.relatedForms && faq.relatedForms.length > 0 && (
-                      <div className="pt-3 sm:pt-4 border-t border-gray-100">
-                        <h4 className="text-sm sm:text-base font-medium text-gray-900 mb-2 flex items-center gap-2">
-                          <FileText className="w-4 h-4 text-blue-600" />
-                          Related Forms
-                        </h4>
-                        <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                          {faq.relatedForms.map((form, index) => (
-                            <Badge key={index} variant="blue" size="sm">
-                              BIR Form {form}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Alternative Language */}
-                    {((language === 'en' && faq.answerFil) || (language === 'fil' && faq.answer !== answer)) && (
-                      <div className="mt-3 sm:mt-4 p-3 bg-gray-50 rounded-lg">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Globe className="w-4 h-4 text-gray-600" />
-                          <span className="text-xs sm:text-sm font-medium text-gray-700">
-                            {language === 'en' ? 'Filipino Translation:' : 'English Translation:'}
-                          </span>
-                        </div>
-                        <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                          {language === 'en' ? faq.answerFil : faq.answer}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
               )}
-            </Card>
+            </div>
           );
         })}
       </div>
 
       {filteredFAQs.length === 0 && (
-        <Card padding="lg" className="text-center">
-          <HelpCircle className="w-12 h-12 sm:w-16 sm:h-16 text-gray-300 mx-auto mb-3 sm:mb-4" />
-          <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2">No questions found</h3>
-          <p className="text-sm sm:text-base text-gray-600">Try adjusting your search or filter criteria.</p>
-        </Card>
+        <div className="ds-empty text-center">
+          <HelpCircle className="mx-auto mb-4 size-12 text-ed-rule-strong" aria-hidden />
+          <h2 className="mb-2 text-lg md:text-xl">No questions found</h2>
+          <p className="text-ed-ink-2">Try adjusting your search or filter criteria.</p>
+        </div>
       )}
 
       {/* Additional Help */}
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 sm:p-6">
-        <h3 className="text-sm sm:text-base font-medium text-blue-900 mb-2">Still have questions?</h3>
-        <p className="text-xs sm:text-sm text-blue-700 mb-3 leading-relaxed">
+      <aside className="ds-notice ds-notice-navy">
+        <h2 className="mb-2 text-lg md:text-xl">Still have questions?</h2>
+        <p className="mb-3 text-sm text-ed-ink-2">
           Can't find the answer you're looking for? Visit the official BIR website or contact your local Revenue District Office for assistance.
         </p>
-        <div className="flex flex-wrap gap-2">
-          <a
-            href="https://www.bir.gov.ph"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium text-xs sm:text-sm"
-          >
-            <Globe className="w-4 h-4" />
-            Visit BIR Website
-          </a>
-        </div>
-      </div>
+        <a href="https://www.bir.gov.ph" target="_blank" rel="noopener noreferrer" className="arrow-link">
+          Visit BIR website <span aria-hidden="true">↗</span>
+        </a>
+      </aside>
     </div>
   );
 };

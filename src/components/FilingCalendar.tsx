@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Calendar, Clock, AlertTriangle, CheckCircle, Users, Building, Receipt } from 'lucide-react';
-import { cn } from '@/utils/cn';
+import { Badge, type BadgeProps } from '@/components/ui';
 
 interface TaxDeadline {
   id: string;
@@ -156,13 +156,11 @@ const FilingCalendar: React.FC = () => {
     return matchesFrequency && matchesCategory;
   });
 
-  const getPriorityClasses = (priority: string) => {
-    switch (priority) {
-      case 'high': return 'bg-red-100 text-red-800';
-      case 'medium': return 'bg-yellow-100 text-yellow-800';
-      case 'low': return 'bg-green-100 text-green-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
+  // Status colors carry meaning only: high priority = warning, low = success (DESIGN.md › Color).
+  const priorityVariant: Record<TaxDeadline['priority'], BadgeProps['variant']> = {
+    high: 'yellow',
+    medium: 'gray',
+    low: 'green',
   };
 
   const getPriorityIcon = (priority: string) => {
@@ -174,49 +172,31 @@ const FilingCalendar: React.FC = () => {
     }
   };
 
-  const getFrequencyClasses = (frequency: string) => {
-    switch (frequency) {
-      case 'monthly': return 'bg-blue-100 text-blue-800';
-      case 'quarterly': return 'bg-green-100 text-green-800';
-      case 'annually': return 'bg-purple-100 text-purple-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-            <Calendar className="w-6 h-6 text-orange-600" />
-          </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Filing Calendar</h2>
-            <p className="text-sm sm:text-base text-gray-600">Tax deadlines and filing reminders by taxpayer type</p>
-          </div>
-        </div>
-
-        {/* Filters */}
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Filter by Frequency</label>
+      {/* Filters */}
+      <div className="border border-ed-rule bg-ed-paper-2 p-3 md:p-5">
+        <div className="flex flex-col gap-4 sm:flex-row">
+          <div className="ds-field flex-1">
+            <label htmlFor="deadline-frequency">Filter by frequency</label>
             <select
+              id="deadline-frequency"
               value={selectedFrequency}
               onChange={(e) => setSelectedFrequency(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="ds-input"
             >
               {frequencies.map(freq => (
                 <option key={freq.id} value={freq.id}>{freq.name}</option>
               ))}
             </select>
           </div>
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Filter by Category</label>
+          <div className="ds-field flex-1">
+            <label htmlFor="deadline-category">Filter by category</label>
             <select
+              id="deadline-category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="ds-input"
             >
               {categories.map(cat => (
                 <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -224,82 +204,80 @@ const FilingCalendar: React.FC = () => {
             </select>
           </div>
         </div>
+        <p className="mt-3 text-xs text-ed-ink-2 md:text-sm" aria-live="polite">
+          Showing {filteredDeadlines.length} of {TAX_DEADLINES.length} deadlines
+        </p>
       </div>
 
-      {/* Calendar Grid */}
-      <div className="grid gap-4">
+      {/* Deadlines */}
+      <ul className="grid gap-4">
         {filteredDeadlines.map((deadline) => {
           const PriorityIcon = getPriorityIcon(deadline.priority);
-          const priorityClasses = getPriorityClasses(deadline.priority);
-          const frequencyClasses = getFrequencyClasses(deadline.frequency);
 
           return (
-            <div key={deadline.id} className="bg-white rounded-xl shadow-lg p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className={cn("flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium", frequencyClasses)}>
-                      <Calendar className="w-3 h-3" />
-                      {deadline.frequency}
-                    </div>
-                    <div className={cn("flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium", priorityClasses)}>
-                      <PriorityIcon className="w-3 h-3" />
-                      {deadline.priority} priority
-                    </div>
-                    {deadline.form && (
-                      <span className="bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-xs font-medium">
-                        {deadline.form}
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{deadline.title}</h3>
-                  <p className="text-gray-600 mb-3">{deadline.description}</p>
-
-                  <div className="flex items-center gap-2 text-lg font-medium text-orange-700 mb-3">
-                    <Clock className="w-5 h-5" />
-                    <span>Due: {deadline.dueDate}</span>
-                  </div>
-
-                  <div>
-                    <h4 className="text-sm font-medium text-gray-900 mb-2">Applicable To:</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {deadline.applicableTo.map((item, index) => (
-                        <span key={index} className="bg-blue-50 text-blue-800 px-2 py-1 rounded-full text-xs">
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+            <li key={deadline.id} className="ds-card grid gap-4 p-4 sm:p-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8">
+              <div className="md:border-r md:border-ed-rule md:pr-6">
+                <p className="ds-label">Due</p>
+                <p className="mt-1 flex items-start gap-2 font-serif-ed text-lg font-bold leading-snug text-ed-navy-ink">
+                  <Clock className="mt-1 size-4 shrink-0 text-ed-navy" aria-hidden />
+                  {deadline.dueDate}
+                </p>
+                {deadline.form && (
+                  <p className="mt-3 font-mono-ed text-xs font-semibold text-ed-navy">{deadline.form}</p>
+                )}
               </div>
-            </div>
+
+              <div className="min-w-0">
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <Badge variant="blue" size="sm">
+                    <Calendar className="size-3" aria-hidden />
+                    {deadline.frequency}
+                  </Badge>
+                  <Badge variant={priorityVariant[deadline.priority]} size="sm">
+                    <PriorityIcon className="size-3" aria-hidden />
+                    {deadline.priority} priority
+                  </Badge>
+                </div>
+                <h2 className="mb-2 text-lg md:text-xl">{deadline.title}</h2>
+                <p className="mb-3 text-ed-ink-2">{deadline.description}</p>
+
+                <h3 className="ds-label mb-2">Applicable to</h3>
+                <ul className="flex flex-wrap gap-2">
+                  {deadline.applicableTo.map((item, index) => (
+                    <li key={index} className="border border-ed-rule bg-ed-paper-2 px-2 py-1 text-xs text-ed-ink-2">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
       {filteredDeadlines.length === 0 && (
-        <div className="bg-white rounded-xl shadow-lg p-12 text-center">
-          <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No deadlines found</h3>
-          <p className="text-gray-600">Try adjusting your filter criteria.</p>
+        <div className="ds-empty text-center">
+          <Calendar className="mx-auto mb-4 size-12 text-ed-rule-strong" aria-hidden />
+          <h2 className="mb-2 text-lg md:text-xl">No deadlines found</h2>
+          <p className="text-ed-ink-2">Try adjusting your filter criteria.</p>
         </div>
       )}
 
       {/* Important Notes */}
-      <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6">
+      <aside className="ds-notice ds-notice-warning">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0" />
+          <AlertTriangle className="mt-1 size-5 shrink-0 text-ed-warning" aria-hidden />
           <div>
-            <h3 className="font-medium text-yellow-800 mb-2">Important Reminders</h3>
-            <ul className="text-sm text-yellow-700 space-y-1">
-              <li>• Deadlines falling on weekends or holidays are moved to the next business day</li>
-              <li>• Late filing incurs penalties and interest charges</li>
-              <li>• Electronic filing (eBIRForms) is available for most returns</li>
-              <li>• Always verify current deadlines with the BIR as they may change</li>
+            <h2 className="mb-2 text-lg md:text-xl">Important reminders</h2>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-ed-ink-2">
+              <li>Deadlines falling on weekends or holidays are moved to the next business day</li>
+              <li>Late filing incurs penalties and interest charges</li>
+              <li>Electronic filing (eBIRForms) is available for most returns</li>
+              <li>Always verify current deadlines with the BIR as they may change</li>
             </ul>
           </div>
         </div>
-      </div>
+      </aside>
     </div>
   );
 };

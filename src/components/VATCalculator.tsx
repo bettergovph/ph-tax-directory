@@ -34,98 +34,92 @@ const VATCalculator: React.FC = () => {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
-        <div className="flex items-center gap-3 mb-4 sm:mb-6">
-          <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-900">VAT Calculator</h2>
+      <section className="ds-card p-4 sm:p-6" aria-labelledby="vat-heading">
+        <div className="mb-4 flex items-center gap-3 sm:mb-6">
+          <FileText className="size-5 text-ed-navy sm:size-6" aria-hidden />
+          <h2 id="vat-heading">VAT Calculator</h2>
         </div>
 
         <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
           <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Amount Type
-              </label>
-              <div className="space-y-2">
-                <label className="flex items-center">
-                  <input
-                    type="radio"
-                    name="vatType"
-                    checked={!isVATInclusive}
-                    onChange={() => setIsVATInclusive(false)}
-                    className="mr-2 text-blue-600 focus:ring-blue-500"
-                  />
-                  <span className="text-xs sm:text-sm text-gray-700">VAT Exclusive (add 12% VAT)</span>
-                </label>
-                <label className="flex items-center">
-                  <input
-                    type="radio"
-                    name="vatType"
-                    checked={isVATInclusive}
-                    onChange={() => setIsVATInclusive(true)}
-                    className="mr-2 text-blue-600 focus:ring-blue-500"
-                  />
-                  <span className="text-xs sm:text-sm text-gray-700">VAT Inclusive (extract 12% VAT)</span>
-                </label>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {isVATInclusive ? 'VAT Inclusive Amount' : 'VAT Exclusive Amount'}
-              </label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">₱</span>
+            <fieldset className="ds-field">
+              <legend className="ds-field-label mb-1">Amount type</legend>
+              <label className="ds-check">
                 <input
+                  type="radio"
+                  name="vatType"
+                  checked={!isVATInclusive}
+                  onChange={() => setIsVATInclusive(false)}
+                />
+                <span>VAT exclusive (add 12% VAT)</span>
+              </label>
+              <label className="ds-check">
+                <input
+                  type="radio"
+                  name="vatType"
+                  checked={isVATInclusive}
+                  onChange={() => setIsVATInclusive(true)}
+                />
+                <span>VAT inclusive (extract 12% VAT)</span>
+              </label>
+            </fieldset>
+
+            <div className="ds-field">
+              <label htmlFor="vat-amount">
+                {isVATInclusive ? 'VAT inclusive amount' : 'VAT exclusive amount'}
+              </label>
+              <div className="ds-input-affix">
+                <span aria-hidden="true">₱</span>
+                <input
+                  id="vat-amount"
                   type="text"
+                  inputMode="decimal"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ''))}
                   placeholder="10,000"
-                  className="w-full pl-8 pr-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm sm:text-base"
+                  className="ds-input"
                 />
               </div>
             </div>
           </div>
 
           {calculation && (
-            <div className="space-y-4 lg:space-y-0">
-              <div className="bg-purple-50 rounded-lg p-3 sm:p-4">
-                <h3 className="font-medium text-purple-900 mb-3 flex items-center gap-2">
-                  <Calculator className="w-4 h-4" />
-                  <span className="text-sm sm:text-base">VAT Calculation (12%)</span>
-                </h3>
-                <div className="space-y-2 text-xs sm:text-sm">
-                  <div className="flex justify-between items-start">
-                    <span className="text-purple-700 flex-1 pr-2">Net Amount (VAT Exclusive):</span>
-                    <span className="font-medium text-purple-900 text-right">{formatCurrency(calculation.netAmount)}</span>
-                  </div>
-                  <div className="flex justify-between items-start">
-                    <span className="text-purple-700 flex-1 pr-2">VAT Amount (12%):</span>
-                    <span className="font-medium text-purple-900 text-right">{formatCurrency(calculation.vatAmount)}</span>
-                  </div>
-                  <div className="flex justify-between items-start border-t border-purple-200 pt-2 font-semibold">
-                    <span className="text-purple-900 flex-1 pr-2">Gross Amount (VAT Inclusive):</span>
-                    <span className="text-purple-700 text-right">{formatCurrency(calculation.grossAmount)}</span>
-                  </div>
+            <div className="ds-result ds-result-total" aria-live="polite">
+              <h3 className="mb-3 flex items-center gap-2">
+                <Calculator className="size-4 text-ed-navy" aria-hidden />
+                <span className="text-base">VAT calculation (12%)</span>
+              </h3>
+              <dl className="space-y-2 text-sm">
+                <div className="flex items-baseline justify-between gap-2">
+                  <dt className="flex-1 text-ed-ink-2">Net amount (VAT exclusive)</dt>
+                  <dd className="ds-figure text-right font-semibold">{formatCurrency(calculation.netAmount)}</dd>
                 </div>
-              </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <dt className="flex-1 text-ed-ink-2">VAT amount (12%)</dt>
+                  <dd className="ds-figure text-right font-semibold">{formatCurrency(calculation.vatAmount)}</dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-2 border-t border-ed-navy pt-2">
+                  <dt className="flex-1 font-semibold">Gross amount (VAT inclusive)</dt>
+                  <dd className="ds-figure text-right text-xl font-bold text-ed-navy-ink">{formatCurrency(calculation.grossAmount)}</dd>
+                </div>
+              </dl>
             </div>
           )}
         </div>
-      </div>
+      </section>
 
-      <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-3 sm:p-4">
+      <aside className="ds-notice ds-notice-navy">
         <div className="flex items-start gap-3">
-          <FileText className="w-5 h-5 text-indigo-600 mt-0.5 flex-shrink-0" />
+          <FileText className="mt-1 size-5 shrink-0 text-ed-navy" aria-hidden />
           <div>
-            <h4 className="font-medium text-indigo-800 mb-1 text-sm sm:text-base">VAT Information</h4>
-            <p className="text-xs sm:text-sm text-indigo-700 leading-relaxed">
+            <h3 className="mb-1">VAT information</h3>
+            <p className="text-sm text-ed-ink-2">
               Value Added Tax (VAT) is currently set at 12% in the Philippines. VAT-registered businesses must charge VAT on their sales
               and can claim input VAT on their purchases. Some goods and services may be VAT-exempt or zero-rated.
             </p>
           </div>
         </div>
-      </div>
+      </aside>
     </div>
   );
 };

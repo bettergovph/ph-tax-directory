@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { User, Building, Store, Heart, ChevronRight, Calendar, FileText, Clock, CheckCircle, Users } from 'lucide-react';
 import { TaxpayerSubcategory } from '@/types/directory';
 import { TAXPAYER_CATEGORIES } from '@/data/taxpayerCategories';
+import { Badge } from '@/components/ui';
 
 const getIconComponent = (iconName: string) => {
   switch (iconName) {
@@ -28,97 +29,77 @@ const TaxpayerCategories: React.FC = () => {
   };
 
   const renderSubcategoryDetails = (subcategory: TaxpayerSubcategory) => (
-    <div className="mt-4 bg-gray-50 rounded-lg p-6">
-      <div className="mb-6">
-        <h4 className="text-xl font-semibold text-gray-900 mb-2">{subcategory.name}</h4>
-        <p className="text-gray-600">{subcategory.description}</p>
-      </div>
-
-      <div className="grid lg:grid-cols-2 gap-6">
+    <div className="border-t border-ed-rule bg-ed-paper-2 p-4 sm:p-6">
+      <div className="grid gap-6 lg:grid-cols-2">
         {/* Tax Obligations */}
         <div>
-          <h5 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
-            <FileText className="w-4 h-4 text-blue-600" />
-            Tax Obligations
-          </h5>
-          <div className="space-y-3">
+          <h4 className="mb-3 flex items-center gap-2 text-base">
+            <FileText className="size-4 text-ed-navy" aria-hidden />
+            Tax obligations
+          </h4>
+          <ul className="space-y-3">
             {subcategory.obligations.map((obligation, index) => (
-              <div key={index} className="bg-white rounded-lg p-4 border border-gray-200">
-                <div className="flex justify-between items-start mb-2">
-                  <h6 className="font-medium text-gray-900">{obligation.type}</h6>
-                  {obligation.rate && (
-                    <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">
-                      {obligation.rate}
-                    </span>
-                  )}
+              <li key={index} className="ds-card p-4">
+                <div className="mb-2 flex items-start justify-between gap-2">
+                  <p className="font-semibold text-ed-ink">{obligation.type}</p>
+                  {obligation.rate && <Badge variant="blue" size="sm">{obligation.rate}</Badge>}
                 </div>
-                <p className="text-sm text-gray-600 mb-2">{obligation.description}</p>
-                <div className="flex items-center gap-4 text-xs text-gray-500">
+                <p className="mb-2 text-sm text-ed-ink-2">{obligation.description}</p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-ed text-xs text-ed-ink-2">
                   <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
+                    <Clock className="size-3" aria-hidden />
                     {obligation.frequency}
                   </span>
                   {obligation.dueDate && (
                     <span className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3" />
+                      <Calendar className="size-3" aria-hidden />
                       Due: {obligation.dueDate}
                     </span>
                   )}
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
         {/* Forms and Requirements */}
         <div className="space-y-6">
-          {/* Required Forms */}
           <div>
-            <h5 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
-              <FileText className="w-4 h-4 text-green-600" />
-              Required Forms
-            </h5>
-            <div className="space-y-2">
+            <h4 className="mb-3 flex items-center gap-2 text-base">
+              <FileText className="size-4 text-ed-navy" aria-hidden />
+              Required forms
+            </h4>
+            <ul className="flex flex-wrap gap-2">
               {subcategory.forms.map((form, index) => (
-                <div key={index} className="bg-green-50 border border-green-200 rounded-lg p-3">
-                  <span className="text-sm font-medium text-green-800">{form}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Requirements */}
-          <div>
-            <h5 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-orange-600" />
-              Requirements
-            </h5>
-            <ul className="space-y-2">
-              {subcategory.requirements.map((requirement, index) => (
-                <li key={index} className="text-sm text-gray-700 flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 bg-orange-600 rounded-full mt-2 flex-shrink-0"></span>
-                  {requirement}
+                <li key={index} className="border border-ed-rule-strong bg-ed-paper px-3 py-1.5 font-mono-ed text-sm font-semibold text-ed-navy-ink">
+                  {form}
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Examples */}
           <div>
-            <h5 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
-              <Users className="w-4 h-4 text-purple-600" />
-              Examples
-            </h5>
-            <div className="flex flex-wrap gap-2">
-              {subcategory.examples.map((example, index) => (
-                <span
-                  key={index}
-                  className="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm"
-                >
-                  {example}
-                </span>
+            <h4 className="mb-3 flex items-center gap-2 text-base">
+              <CheckCircle className="size-4 text-ed-navy" aria-hidden />
+              Requirements
+            </h4>
+            <ul className="list-disc space-y-2 pl-5 text-sm text-ed-ink-2 marker:text-ed-navy">
+              {subcategory.requirements.map((requirement, index) => (
+                <li key={index}>{requirement}</li>
               ))}
-            </div>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="mb-3 flex items-center gap-2 text-base">
+              <Users className="size-4 text-ed-navy" aria-hidden />
+              Examples
+            </h4>
+            <ul className="flex flex-wrap gap-2">
+              {subcategory.examples.map((example, index) => (
+                <li key={index} className="ds-flag">{example}</li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
@@ -126,80 +107,65 @@ const TaxpayerCategories: React.FC = () => {
   );
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-            <Users className="w-6 h-6 text-blue-600" />
-          </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Taxpayer Categories</h2>
-            <p className="text-sm sm:text-base text-gray-600">Tax obligations and requirements by taxpayer type</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Categories */}
+    <div className="space-y-4">
       {TAXPAYER_CATEGORIES.map((category) => {
         const IconComponent = getIconComponent(category.icon);
         const isExpanded = selectedCategory === category.id;
 
         return (
-          <div key={category.id} className="bg-white rounded-xl shadow-lg overflow-hidden">
-            {/* Category Header */}
-            <button
-              onClick={() => handleCategoryClick(category.id)}
-              className="w-full p-6 text-left hover:bg-gray-50 transition-colors"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <IconComponent className="w-6 h-6 text-blue-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold text-gray-900">{category.name}</h3>
-                    <p className="text-gray-600">{category.description}</p>
-                  </div>
-                </div>
-                <ChevronRight
-                  className={`w-5 h-5 text-gray-400 transition-transform ${isExpanded ? 'rotate-90' : ''
-                    }`}
-                />
-              </div>
-            </button>
+          <section key={category.id} className={`ds-card ${isExpanded ? 'border-ed-navy' : ''}`}>
+            <h2 className="text-[1.1875rem] md:text-xl">
+              <button
+                type="button"
+                onClick={() => handleCategoryClick(category.id)}
+                aria-expanded={isExpanded}
+                className="w-full p-4 text-left transition-colors hover:bg-ed-navy-tint sm:p-6"
+              >
+                <span className="flex items-center justify-between gap-4">
+                  <span className="flex items-center gap-4">
+                    <span className="grid size-12 shrink-0 place-items-center bg-ed-navy-tint">
+                      <IconComponent className="size-6 text-ed-navy" aria-hidden />
+                    </span>
+                    <span>
+                      <span className="block">{category.name}</span>
+                      <span className="mt-1 block font-sans-ed text-sm font-normal text-ed-ink-2 sm:text-base">{category.description}</span>
+                    </span>
+                  </span>
+                  <ChevronRight className={`size-5 shrink-0 text-ed-navy transition-transform ${isExpanded ? 'rotate-90' : ''}`} aria-hidden />
+                </span>
+              </button>
+            </h2>
 
-            {/* Subcategories */}
             {isExpanded && (
-              <div className="border-t border-gray-200 p-6">
-                <div className="grid gap-4">
-                  {category.subcategories.map((subcategory) => (
-                    <div key={subcategory.id} className="border border-gray-200 rounded-lg">
-                      <button
-                        onClick={() => setSelectedSubcategory(
-                          selectedSubcategory === subcategory.id ? null : subcategory.id
-                        )}
-                        className="w-full p-4 text-left hover:bg-gray-50 transition-colors"
-                      >
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <h4 className="font-medium text-gray-900">{subcategory.name}</h4>
-                            <p className="text-sm text-gray-600">{subcategory.description}</p>
-                          </div>
-                          <ChevronRight
-                            className={`w-4 h-4 text-gray-400 transition-transform ${selectedSubcategory === subcategory.id ? 'rotate-90' : ''
-                              }`}
-                          />
-                        </div>
-                      </button>
+              <div className="space-y-3 border-t border-ed-rule p-4 sm:p-6">
+                {category.subcategories.map((subcategory) => {
+                  const open = selectedSubcategory === subcategory.id;
+                  return (
+                    <div key={subcategory.id} className={`border ${open ? 'border-ed-navy' : 'border-ed-rule'}`}>
+                      <h3 className="text-base">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedSubcategory(open ? null : subcategory.id)}
+                          aria-expanded={open}
+                          className="w-full p-4 text-left transition-colors hover:bg-ed-navy-tint"
+                        >
+                          <span className="flex items-center justify-between gap-3">
+                            <span>
+                              <span className="block">{subcategory.name}</span>
+                              <span className="mt-0.5 block font-sans-ed text-sm font-normal text-ed-ink-2">{subcategory.description}</span>
+                            </span>
+                            <ChevronRight className={`size-4 shrink-0 text-ed-navy transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden />
+                          </span>
+                        </button>
+                      </h3>
 
-                      {selectedSubcategory === subcategory.id && renderSubcategoryDetails(subcategory)}
+                      {open && renderSubcategoryDetails(subcategory)}
                     </div>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
             )}
-          </div>
+          </section>
         );
       })}
     </div>

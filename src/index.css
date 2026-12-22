@@ -1,3 +1,191 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+  Adapted from the BetterGov.ph design system (https://bettergov.ph/design).
+  MIT License, Copyright (c) 2025-2026 BetterGov.ph contributors. See DESIGN.md.
+
+  Latin subsets only. The peso sign is outside them: Figtree has no glyph for it and Inter's
+  sits in an 85 KB extended file, so the visitor's system font draws it.
+*/
+@font-face {
+  font-family: 'Figtree Variable';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  *, ::before, ::after { border-color: theme('colors.ed.rule'); }
+
+  html, body { @apply bg-ed-paper font-sans-ed leading-relaxed text-ed-ink antialiased; }
+
+  h1, h2, h3, h4 { @apply font-serif-ed leading-tight text-ed-ink; text-wrap: balance; }
+  h1 { @apply font-bold tracking-[-0.02em]; font-size: clamp(1.625rem, 4vw, 2.75rem); line-height: 1.08; }
+  h2 { @apply text-[1.1875rem] font-semibold tracking-[-0.01em] md:text-2xl; }
+  h3, h4 { @apply text-lg font-semibold; }
+
+  a { text-underline-offset: 0.2em; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 3px solid theme('colors.ed.navy'); outline-offset: 3px; }
+  .on-navy :focus-visible { outline-color: theme('colors.ed.paper'); }
+  img, svg { max-width: 100%; }
+  input, select, textarea { max-width: 100%; }
+  input[type='radio'], input[type='checkbox'] { accent-color: theme('colors.ed.navy'); }
+}
+
+@layer components {
+  /* Layout primitives */
+  .ds-container { @apply mx-auto w-full max-w-page px-4 md:px-6 xl:px-8; }
+  .ds-muted { @apply text-ed-ink-2; }
+  .ds-label { @apply font-mono-ed text-[0.6875rem] font-medium uppercase leading-relaxed tracking-[0.14em] text-ed-ink-3; }
+  .ds-figure { @apply font-serif-ed tabular-nums; }
+  .skip-link { @apply fixed left-4 top-2 z-[100] bg-ed-paper px-4 py-3 text-ed-navy; transform: translateY(-200%); }
+  .skip-link:focus { transform: translateY(0); }
+
+  /* Site strip and header */
+  .site-strip { @apply bg-ed-navy-2 text-xs text-white; }
+  .site-strip p { @apply flex min-h-9 flex-wrap items-center gap-x-2 py-1 md:min-h-10; }
+  .site-strip a { @apply bg-ed-paper px-1.5 py-0.5 font-mono-ed text-[0.625rem] font-semibold text-ed-navy-ink; }
+  .site-header { @apply border-b-2 border-ed-navy-ink bg-ed-paper shadow-[0_2px_8px_rgb(8_40_110/0.08)] lg:sticky lg:top-0 lg:z-30; }
+  .site-header-brand { @apply flex flex-wrap items-center justify-between gap-2 border-b border-ed-rule py-3 md:gap-4 md:py-5; }
+  .site-brand { @apply inline-flex min-h-11 max-w-full items-center gap-3 hover:no-underline md:gap-5; }
+  .site-brand img { @apply h-9 w-auto shrink-0 md:h-12; }
+  .site-brand-copy { @apply grid gap-1 border-l border-ed-rule-strong pl-3 font-mono-ed uppercase leading-snug text-ed-ink md:pl-5; }
+  .site-brand-copy strong { @apply text-[0.6875rem] font-semibold tracking-[0.1em] md:text-xs md:tracking-[0.14em]; }
+  .site-brand-copy > span { @apply hidden text-[0.625rem] tracking-[0.09em] sm:block; }
+  .site-header-source { @apply ml-auto px-3 sm:px-5; }
+  .site-header-source:hover { @apply no-underline; }
+  .site-nav { @apply flex flex-wrap items-stretch justify-between gap-x-4; }
+  .site-nav-main, .site-nav-related { @apply flex flex-wrap items-stretch gap-x-1; }
+  .site-nav-related { @apply w-full justify-between border-t border-ed-rule sm:ml-auto sm:w-auto sm:border-t-0; }
+  .site-nav a { @apply inline-flex min-h-11 items-center gap-1.5 border-b-[3px] border-transparent px-2.5 font-serif-ed text-sm font-semibold text-ed-ink-2 no-underline md:min-h-[3.375rem] md:px-4; }
+  .site-nav a svg { @apply size-4 shrink-0; }
+  .site-nav a:focus-visible { @apply -outline-offset-2; }
+  .site-nav a:hover, .site-nav a[aria-current='page'] { @apply bg-ed-navy-tint text-ed-navy no-underline; }
+  .site-nav a[aria-current='page'] { @apply border-ed-navy; }
+  .site-nav-related a { @apply whitespace-nowrap px-2 text-[0.8125rem] sm:px-2.5 md:px-4; }
+  .site-nav-related a span { @apply hidden text-ed-navy sm:inline; }
+  @media (min-width: 64rem) { html { scroll-padding-top: 9.5rem; } }
+
+  /* Footer */
+  .site-footer { @apply mt-10 bg-ed-navy-ink text-[0.8125rem] leading-relaxed text-white/85; }
+  .site-footer-top { @apply grid grid-cols-2 gap-x-5 gap-y-6 border-b border-white/15 pb-6 pt-8 md:pt-12 lg:grid-cols-[1.5fr_1fr_1fr] lg:gap-8 lg:pb-8; }
+  .site-footer-brand { @apply col-span-full lg:col-span-1; }
+  .site-footer-logo-link { @apply inline-flex min-h-11 items-center gap-3 font-serif-ed text-base font-bold text-white; }
+  .site-footer-logo-link:hover { @apply no-underline; }
+  .site-footer-logo-link img { @apply h-[2.125rem] w-auto; }
+  .site-footer-description { @apply mb-3 mt-2 max-w-[27.5rem] text-white/75; }
+  .site-footer-source { @apply inline-flex min-h-7 items-center border border-white/30 px-2 font-mono-ed text-[0.625rem] font-medium uppercase tracking-[0.12em]; }
+  .site-footer-source:hover { @apply border-white text-white no-underline; }
+  .site-footer-heading { @apply mb-2 font-mono-ed text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white/70; }
+  .site-footer-links a { @apply inline-flex min-h-7 items-center py-0.5; }
+  .site-footer-links a:hover, .site-footer-bottom a:hover { @apply text-white underline; }
+  .site-footer-bottom { @apply flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 py-5 font-mono-ed text-[0.625rem] uppercase tracking-[0.08em] text-white/70 md:pb-7; }
+  .site-footer-bottom a { @apply underline; }
+  @media (pointer: coarse) {
+    .site-footer-source, .site-footer-links a { @apply min-h-11; }
+  }
+
+  /* Page masthead */
+  .page-masthead { @apply border-b border-ed-ink bg-ed-paper-2 py-7 md:py-14; }
+  .page-masthead-context { @apply mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-ed-rule-strong pb-2.5 font-mono-ed text-[0.6875rem] font-medium uppercase leading-relaxed tracking-[0.14em] text-ed-ink-2 md:mb-5 md:pb-4; }
+  .page-masthead h1, .page-masthead-title { @apply font-serif-ed font-bold tracking-[-0.02em]; font-size: clamp(1.625rem, 5vw, 3.5rem); line-height: 1.04; }
+  .page-masthead-lede { @apply mt-3 max-w-2xl text-base text-ed-ink-2 md:mt-4 md:text-lg md:leading-relaxed; }
+  .page-masthead-hero { @apply border-ed-navy-ink bg-ed-navy-2 py-6 text-white md:pb-11 md:pt-12; }
+  .page-masthead-hero .page-masthead-context { @apply border-white/20 text-white/80; }
+  .page-masthead-hero h1, .page-masthead-hero .page-masthead-title { @apply text-white; }
+  .page-masthead-hero h1, .page-masthead-hero .page-masthead-title { font-size: clamp(1.5rem, 3.6vw, 2.75rem); line-height: 1.08; }
+  .page-masthead-hero .page-masthead-lede { @apply mt-2 max-w-[46.25rem] text-sm leading-relaxed text-white/85 md:mt-3.5 md:text-base; }
+  .page-masthead-hero a { @apply text-white underline; }
+  .page-masthead-with-aside { @apply grid max-w-page items-start gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10; }
+
+  /* Actions */
+  .ds-button { @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2.5 border border-ed-navy px-5 text-sm font-medium transition-colors; }
+  .ds-button-sm { @apply h-9 px-3 text-xs; }
+  .ds-button-lg { @apply h-12 px-6 text-base; }
+  .ds-button-solid { @apply bg-ed-navy text-white; }
+  .ds-button-solid:hover:not(:disabled) { @apply border-ed-navy-2 bg-ed-navy-2; }
+  .ds-button-ghost { @apply bg-transparent text-ed-navy; }
+  .ds-button-ghost:hover:not(:disabled) { @apply bg-ed-navy text-white; }
+  .ds-button-quiet { @apply border-transparent bg-transparent text-ed-ink-2; }
+  .ds-button-quiet:hover:not(:disabled) { @apply bg-ed-navy-tint text-ed-navy; }
+  .ds-button-toggle { @apply border-ed-rule-strong bg-ed-paper text-ed-navy; }
+  .ds-button-toggle:hover:not(:disabled) { @apply border-ed-navy bg-ed-navy-tint; }
+  .ds-button-toggle[aria-pressed='true'], .ds-button-toggle[data-active='true'] { @apply border-ed-navy bg-ed-navy text-white; }
+  .ds-button:hover { @apply no-underline; }
+  .ds-button:disabled { @apply cursor-not-allowed opacity-60; }
+  .arrow-link { @apply inline-flex min-h-[2.75rem] items-center gap-2 text-sm font-medium text-ed-navy; }
+  .arrow-link:hover { @apply text-ed-navy-ink; }
+  .ds-link { @apply text-ed-navy underline; }
+  .ds-link:hover { @apply text-ed-navy-ink; }
+
+  /* Choice tiles: selectable cards such as the tax type picker */
+  .ds-choice { @apply block w-full border border-ed-rule-strong bg-ed-paper p-3 text-left transition-colors sm:p-4; }
+  .ds-choice:hover { @apply border-ed-navy bg-ed-navy-tint; }
+  .ds-choice[aria-pressed='true'], .ds-choice[aria-current='page'], .ds-choice[data-active='true'] { @apply border-ed-navy bg-ed-navy-tint outline outline-1 -outline-offset-2 outline-ed-navy; }
+
+  /* Surfaces */
+  .ds-card { @apply border border-ed-rule bg-ed-paper; }
+  .ds-panel-header { @apply flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ed-rule bg-ed-paper-2 px-4 py-3 md:px-5; }
+  .ds-flag { @apply inline-flex items-center gap-1 border border-ed-rule-strong bg-ed-paper-2 px-2 py-[3px] font-mono-ed text-[0.625rem] uppercase leading-normal tracking-[0.14em] text-ed-ink-2; }
+  .ds-flag-navy { @apply border-ed-navy bg-ed-navy-tint text-ed-navy-ink; }
+  .ds-flag-success { @apply border-ed-success bg-ed-success-tint text-ed-success; }
+  .ds-flag-warning { @apply border-ed-warning-rule bg-ed-warning-tint text-ed-warning; }
+  .ds-notice { @apply border-l-4 border-ed-ink bg-ed-paper-2 p-5 md:p-6; }
+  .ds-notice-navy { @apply border-ed-navy bg-ed-navy-tint; }
+  .ds-notice-success { @apply border-ed-success bg-ed-success-tint; }
+  .ds-notice-warning { @apply border-ed-warning-rule bg-ed-warning-tint; }
+  .ds-notice a { @apply font-semibold underline; }
+  .ds-result { @apply border border-ed-rule bg-ed-paper-2 p-4; }
+  .ds-result-total { @apply border-2 border-ed-navy bg-ed-navy-tint; }
+
+  /* Disclosure */
+  .ds-disclosure summary { @apply cursor-pointer border-b border-ed-ink py-4 font-serif-ed text-lg font-semibold; }
+  .ds-disclosure summary:hover { @apply text-ed-navy; }
+
+  /* Tables */
+  .ds-table-scroll { @apply relative max-w-full overflow-x-auto; }
+  .ds-table { @apply w-full border-collapse bg-ed-paper text-left text-sm; }
+  .ds-table caption { @apply py-3 text-left font-serif-ed text-lg font-semibold; }
+  .ds-table th, .ds-table td { @apply border-b border-ed-rule px-4 py-3 align-top; }
+  .ds-table thead th { @apply border-y border-ed-ink bg-ed-paper-2 font-mono-ed text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-ed-ink-2; }
+
+  .ds-empty { @apply border-y border-ed-rule py-8; }
+
+  /* Forms */
+  .ds-field { @apply grid min-w-0 gap-2 text-sm; }
+  .ds-field > label, .ds-field-label { @apply font-semibold text-ed-ink; }
+  .ds-field > p { @apply font-normal text-ed-ink-2; }
+  .ds-input { @apply h-11 w-full border border-ed-ink bg-ed-paper px-3 text-base text-ed-ink; }
+  .ds-input::placeholder { @apply text-ed-ink-2/70 opacity-100; }
+  textarea.ds-input { @apply h-auto py-2.5; }
+  select.ds-input { @apply pr-8; }
+  .ds-input[aria-invalid='true'] { @apply border-2 border-ed-error; }
+  .ds-field-error { @apply text-ed-error; }
+  .ds-input-affix { @apply relative; }
+  .ds-input-affix > span { @apply pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ed-ink-2; }
+  .ds-input-affix > .ds-input { @apply pl-8; }
+  .ds-check { @apply flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ed-ink; }
+  .ds-check input { @apply size-4 shrink-0; }
+
+  .skeleton { @apply block animate-pulse bg-ed-rule; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Calculator, DollarSign, Receipt, Percent, TrendingUp, Award, AlertCircle, Calendar } from 'lucide-react';
 import { calculateFreelancerTax } from '@/utils/freelancerTaxCalculator';
 import { FreelancerCalculation, FilingPeriod } from '@/types/tax';
+import { Badge, ResultRow } from '@/components/ui';
 
 const FreelancerTaxCalculator: React.FC = () => {
   const [grossSales, setGrossSales] = useState<string>('');
@@ -39,43 +40,47 @@ const FreelancerTaxCalculator: React.FC = () => {
   };
 
 
+  const periodLabel = filingPeriod === 'quarterly' ? 'Quarterly' : 'Annual';
+  const recommendedBadge = (
+    <Badge variant="green" size="sm"><Award className="size-3" aria-hidden />Recommended</Badge>
+  );
+
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Beta Notice */}
-      <div className="bg-orange-50 border border-orange-200 rounded-xl p-3 sm:p-4">
+      <aside className="ds-notice ds-notice-warning">
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" />
+          <AlertCircle className="mt-1 size-5 shrink-0 text-ed-warning" aria-hidden />
           <div>
-            <h4 className="font-medium text-orange-800 mb-1 text-sm sm:text-base flex items-center gap-2">
-              Beta Testing
-              <span className="bg-orange-200 text-orange-800 text-xs font-medium px-2 py-0.5 rounded">BETA</span>
-            </h4>
-            <p className="text-xs sm:text-sm text-orange-700 leading-relaxed">
+            <h3 className="mb-1 flex items-center gap-2">
+              Beta testing
+              <Badge variant="yellow" size="sm">Beta</Badge>
+            </h3>
+            <p className="text-sm text-ed-ink-2">
               This freelancer tax calculator is currently in beta testing. Features and calculations may be refined based on user feedback.
               Please verify all calculations with official BIR sources.
             </p>
           </div>
         </div>
-      </div>
+      </aside>
 
       {/* Input Section */}
-      <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
-        <div className="flex items-center gap-3 mb-4 sm:mb-6">
-          <Calculator className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Freelancer Tax Calculator</h2>
+      <section className="ds-card p-4 sm:p-6" aria-labelledby="freelancer-heading">
+        <div className="mb-4 flex items-center gap-3 sm:mb-6">
+          <Calculator className="size-5 text-ed-navy sm:size-6" aria-hidden />
+          <h2 id="freelancer-heading">Freelancer tax calculator</h2>
         </div>
 
-        <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Filing Period
-            </label>
+        <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-3">
+          <div className="ds-field">
+            <label htmlFor="filing-period">Filing period</label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <Calendar className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-ed-ink-2" aria-hidden />
               <select
+                id="filing-period"
                 value={filingPeriod}
                 onChange={(e) => setFilingPeriod(e.target.value as FilingPeriod)}
-                className="w-full pl-10 pr-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm sm:text-base appearance-none bg-white"
+                className="ds-input pl-10"
               >
                 <option value="quarterly">Quarterly</option>
                 <option value="yearly">Annual</option>
@@ -83,322 +88,232 @@ const FreelancerTaxCalculator: React.FC = () => {
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              {filingPeriod === 'quarterly' ? 'Quarterly' : 'Annual'} Gross Sales/Receipts
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">₱</span>
+          <div className="ds-field">
+            <label htmlFor="gross-sales">{periodLabel} gross sales/receipts</label>
+            <div className="ds-input-affix">
+              <span aria-hidden="true">₱</span>
               <input
+                id="gross-sales"
                 type="text"
+                inputMode="decimal"
                 value={grossSales}
                 onChange={(e) => setGrossSales(e.target.value.replace(/[^0-9.]/g, ''))}
                 placeholder={filingPeriod === 'quarterly' ? '250,000.00' : '1,000,000.00'}
-                className="w-full pl-8 pr-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm sm:text-base"
+                className="ds-input"
               />
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              {filingPeriod === 'quarterly' ? 'Quarterly' : 'Annual'} Business Deductions
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">₱</span>
+          <div className="ds-field">
+            <label htmlFor="deductions">{periodLabel} business deductions</label>
+            <div className="ds-input-affix">
+              <span aria-hidden="true">₱</span>
               <input
+                id="deductions"
                 type="text"
+                inputMode="decimal"
                 value={deductions}
                 onChange={(e) => setDeductions(e.target.value.replace(/[^0-9.]/g, ''))}
                 placeholder={filingPeriod === 'quarterly' ? '100,000.00' : '400,000.00'}
-                className="w-full pl-8 pr-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm sm:text-base"
+                aria-describedby="deductions-hint"
+                className="ds-input"
               />
             </div>
-            <p className="text-xs text-gray-500 mt-1">Business expenses with proper receipts/documentation</p>
+            <p id="deductions-hint" className="text-xs">Business expenses with proper receipts/documentation</p>
           </div>
         </div>
-      </div>
+      </section>
 
       {calculation && (
         <>
           {/* Tax Eligibility Status */}
-          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
-            <div className="flex items-center gap-3 mb-4 sm:mb-6">
-              <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
-              <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Tax Registration Status</h2>
+          <section className="ds-card p-4 sm:p-6" aria-labelledby="status-heading">
+            <div className="mb-4 flex items-center gap-3 sm:mb-6">
+              <AlertCircle className="size-5 text-ed-navy sm:size-6" aria-hidden />
+              <h2 id="status-heading">Tax registration status</h2>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="font-medium text-gray-900 mb-2">Annual Equivalent</h3>
-                <p className="text-lg font-semibold text-gray-600">
+            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="ds-result">
+                <dt className="ds-label">Annual equivalent</dt>
+                <dd className="ds-figure mt-1 text-xl font-bold">
                   {formatCurrency(calculation.grossSales * (calculation.filingPeriod === 'quarterly' ? 4 : 1))}
-                </p>
+                </dd>
               </div>
 
-              <div className={`rounded-lg p-4 ${calculation.isEligibleFor8Percent ? 'bg-green-50' : 'bg-red-50'}`}>
-                <h3 className={`font-medium mb-2 ${calculation.isEligibleFor8Percent ? 'text-green-900' : 'text-red-900'}`}>
-                  8% Flat Tax Eligibility
-                </h3>
-                <p className={`text-sm ${calculation.isEligibleFor8Percent ? 'text-green-700' : 'text-red-700'}`}>
-                  {calculation.isEligibleFor8Percent ? 'Eligible (< ₱3M)' : 'Not Eligible (≥ ₱3M)'}
-                </p>
+              <div className={`ds-result ${calculation.isEligibleFor8Percent ? 'border-ed-success bg-ed-success-tint' : ''}`}>
+                <dt className="ds-label">8% flat tax eligibility</dt>
+                <dd className={`mt-1 font-semibold ${calculation.isEligibleFor8Percent ? 'text-ed-success' : 'text-ed-ink'}`}>
+                  {calculation.isEligibleFor8Percent ? 'Eligible (< ₱3M)' : 'Not eligible (≥ ₱3M)'}
+                </dd>
               </div>
 
-              <div className={`rounded-lg p-4 ${calculation.isVATRequired ? 'bg-orange-50' : 'bg-green-50'}`}>
-                <h3 className={`font-medium mb-2 ${calculation.isVATRequired ? 'text-orange-900' : 'text-green-900'}`}>
-                  VAT Registration
-                </h3>
-                <p className={`text-sm ${calculation.isVATRequired ? 'text-orange-700' : 'text-green-700'}`}>
+              <div className={`ds-result ${calculation.isVATRequired ? 'border-ed-warning-rule bg-ed-warning-tint' : ''}`}>
+                <dt className="ds-label">VAT registration</dt>
+                <dd className={`mt-1 font-semibold ${calculation.isVATRequired ? 'text-ed-warning' : 'text-ed-ink'}`}>
                   {calculation.isVATRequired ? 'Required (≥ ₱3M)' : 'Optional (< ₱3M)'}
-                </p>
+                </dd>
               </div>
-            </div>
-          </div>
+            </dl>
+          </section>
 
           {/* Income Tax Options Comparison */}
-          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
-            <div className="flex items-center gap-3 mb-4 sm:mb-6">
-              <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
-              <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Income Tax Options</h2>
+          <section className="ds-card p-4 sm:p-6" aria-labelledby="options-heading">
+            <div className="mb-4 flex items-center gap-3 sm:mb-6">
+              <TrendingUp className="size-5 text-ed-navy sm:size-6" aria-hidden />
+              <h2 id="options-heading">Income tax options</h2>
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
               {/* Graduated Tax */}
-              <div className="bg-blue-50 rounded-lg p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-medium text-blue-900">Graduated Tax (0%-35%)</h3>
-                  {calculation.recommended === 'graduatedTax' && (
-                    <span className="inline-flex items-center gap-1 bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
-                      <Award className="w-3 h-3" />
-                      Recommended
-                    </span>
-                  )}
+              <div className={`ds-result ${calculation.recommended === 'graduatedTax' ? 'ds-result-total' : ''}`}>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-base">Graduated tax (0%–35%)</h3>
+                  {calculation.recommended === 'graduatedTax' && recommendedBadge}
                 </div>
-                <div className="space-y-2 text-xs sm:text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-blue-700">Gross Sales:</span>
-                    <span className="font-medium">{formatCurrency(calculation.incomeTaxOptions.graduatedTax.grossSales)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-blue-700">Less: Deductions:</span>
-                    <span className="font-medium">{formatCurrency(calculation.incomeTaxOptions.graduatedTax.deductions)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-blue-700">Less: Exemption:</span>
-                    <span className="font-medium">{formatCurrency(calculation.filingPeriod === 'quarterly' ? 62500 : 250000)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-blue-700">Taxable Income:</span>
-                    <span className="font-medium">{formatCurrency(calculation.incomeTaxOptions.graduatedTax.taxableIncome)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-blue-700">Income Tax:</span>
-                    <span className="font-medium">{formatCurrency(calculation.incomeTaxOptions.graduatedTax.incomeTax)}</span>
-                  </div>
-                  <div className="flex justify-between border-t border-blue-200 pt-2 font-semibold">
-                    <span className="text-blue-900">Net Income (after income tax):</span>
-                    <span>{formatCurrency(calculation.incomeTaxOptions.graduatedTax.netIncome)}</span>
-                  </div>
-                </div>
+                <dl className="space-y-2">
+                  <ResultRow label="Gross sales" value={formatCurrency(calculation.incomeTaxOptions.graduatedTax.grossSales)} />
+                  <ResultRow label="Less: deductions" value={formatCurrency(calculation.incomeTaxOptions.graduatedTax.deductions)} />
+                  <ResultRow label="Less: exemption" value={formatCurrency(calculation.filingPeriod === 'quarterly' ? 62500 : 250000)} />
+                  <ResultRow label="Taxable income" value={formatCurrency(calculation.incomeTaxOptions.graduatedTax.taxableIncome)} />
+                  <ResultRow label="Income tax" value={formatCurrency(calculation.incomeTaxOptions.graduatedTax.incomeTax)} />
+                  <ResultRow strong className="border-t border-ed-rule-strong pt-2" label="Net income (after income tax)" value={formatCurrency(calculation.incomeTaxOptions.graduatedTax.netIncome)} />
+                </dl>
               </div>
 
               {/* 8% Flat Tax */}
-              {calculation.incomeTaxOptions.flatTax8Percent && (
-                <div className="bg-green-50 rounded-lg p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-medium text-green-900">8% Flat Tax</h3>
-                    {calculation.recommended === 'flatTax8Percent' && (
-                      <span className="inline-flex items-center gap-1 bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
-                        <Award className="w-3 h-3" />
-                        Recommended
-                      </span>
-                    )}
+              {calculation.incomeTaxOptions.flatTax8Percent ? (
+                <div className={`ds-result ${calculation.recommended === 'flatTax8Percent' ? 'ds-result-total' : ''}`}>
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-base">8% flat tax</h3>
+                    {calculation.recommended === 'flatTax8Percent' && recommendedBadge}
                   </div>
-                  <div className="space-y-2 text-xs sm:text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-green-700">Gross Sales:</span>
-                      <span className="font-medium">{formatCurrency(calculation.incomeTaxOptions.flatTax8Percent.grossSales)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-green-700">Less: Exemption:</span>
-                      <span className="font-medium">{formatCurrency(calculation.incomeTaxOptions.flatTax8Percent.exemption)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-green-700">Taxable Amount:</span>
-                      <span className="font-medium">{formatCurrency(calculation.incomeTaxOptions.flatTax8Percent.taxableAmount)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-green-700">Income Tax (8%):</span>
-                      <span className="font-medium">{formatCurrency(calculation.incomeTaxOptions.flatTax8Percent.incomeTax)}</span>
-                    </div>
-                    <div className="flex justify-between border-t border-green-200 pt-2 font-semibold">
-                      <span className="text-green-900">Net Income (after income tax):</span>
-                      <span>{formatCurrency(calculation.incomeTaxOptions.flatTax8Percent.netIncome)}</span>
-                    </div>
-                  </div>
+                  <dl className="space-y-2">
+                    <ResultRow label="Gross sales" value={formatCurrency(calculation.incomeTaxOptions.flatTax8Percent.grossSales)} />
+                    <ResultRow label="Less: exemption" value={formatCurrency(calculation.incomeTaxOptions.flatTax8Percent.exemption)} />
+                    <ResultRow label="Taxable amount" value={formatCurrency(calculation.incomeTaxOptions.flatTax8Percent.taxableAmount)} />
+                    <ResultRow label="Income tax (8%)" value={formatCurrency(calculation.incomeTaxOptions.flatTax8Percent.incomeTax)} />
+                    <ResultRow strong className="border-t border-ed-rule-strong pt-2" label="Net income (after income tax)" value={formatCurrency(calculation.incomeTaxOptions.flatTax8Percent.netIncome)} />
+                  </dl>
                 </div>
-              )}
-
-              {!calculation.incomeTaxOptions.flatTax8Percent && (
-                <div className="bg-gray-50 rounded-lg p-4 flex items-center justify-center">
-                  <div className="text-center">
-                    <p className="text-gray-600 text-sm">8% Flat Tax not available</p>
-                    <p className="text-gray-500 text-xs mt-1">Only for annual gross sales below ₱3M</p>
+              ) : (
+                <div className="ds-result flex items-center justify-center text-center">
+                  <div>
+                    <p className="text-sm font-semibold text-ed-ink">8% flat tax not available</p>
+                    <p className="mt-1 text-xs text-ed-ink-2">Only for annual gross sales below ₱3M</p>
                   </div>
                 </div>
               )}
             </div>
-          </div>
+          </section>
 
           {/* Other Taxes */}
-          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
-            <div className="flex items-center gap-3 mb-4 sm:mb-6">
-              <Percent className="w-5 h-5 sm:w-6 sm:h-6 text-orange-600" />
-              <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Other Taxes</h2>
+          <section className="ds-card p-4 sm:p-6" aria-labelledby="other-taxes-heading">
+            <div className="mb-4 flex items-center gap-3 sm:mb-6">
+              <Percent className="size-5 text-ed-navy sm:size-6" aria-hidden />
+              <h2 id="other-taxes-heading">Other taxes</h2>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className={`rounded-lg p-4 ${calculation.otherTaxes.percentageTax.applicable ? 'bg-orange-50' : 'bg-gray-50'}`}>
-                <h3 className={`font-medium mb-2 ${calculation.otherTaxes.percentageTax.applicable ? 'text-orange-900' : 'text-gray-600'}`}>
-                  Percentage Tax (3%)
+              <div className="ds-result">
+                <h3 className={`mb-2 text-base ${calculation.otherTaxes.percentageTax.applicable ? '' : 'text-ed-ink-2'}`}>
+                  Percentage tax (3%)
                 </h3>
                 {calculation.otherTaxes.percentageTax.applicable ? (
-                  <div className="space-y-1 text-xs sm:text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-orange-700">Rate:</span>
-                      <span className="font-medium">{formatPercentage(calculation.otherTaxes.percentageTax.rate)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-orange-700">Amount:</span>
-                      <span className="font-medium">{formatCurrency(calculation.otherTaxes.percentageTax.amount)}</span>
-                    </div>
-                  </div>
+                  <dl className="space-y-1">
+                    <ResultRow label="Rate" value={formatPercentage(calculation.otherTaxes.percentageTax.rate)} />
+                    <ResultRow label="Amount" value={formatCurrency(calculation.otherTaxes.percentageTax.amount)} />
+                  </dl>
                 ) : (
-                  <p className="text-gray-500 text-sm">Not applicable (VAT registered)</p>
+                  <p className="text-sm text-ed-ink-2">Not applicable (VAT registered)</p>
                 )}
               </div>
 
-              <div className={`rounded-lg p-4 ${calculation.otherTaxes.vat.applicable ? 'bg-red-50' : 'bg-gray-50'}`}>
-                <h3 className={`font-medium mb-2 ${calculation.otherTaxes.vat.applicable ? 'text-red-900' : 'text-gray-600'}`}>
+              <div className="ds-result">
+                <h3 className={`mb-2 text-base ${calculation.otherTaxes.vat.applicable ? '' : 'text-ed-ink-2'}`}>
                   VAT (12%)
                 </h3>
                 {calculation.otherTaxes.vat.applicable ? (
-                  <div className="space-y-1 text-xs sm:text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-red-700">Rate:</span>
-                      <span className="font-medium">{formatPercentage(calculation.otherTaxes.vat.rate)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-red-700">Amount:</span>
-                      <span className="font-medium">{formatCurrency(calculation.otherTaxes.vat.amount)}</span>
-                    </div>
-                  </div>
+                  <dl className="space-y-1">
+                    <ResultRow label="Rate" value={formatPercentage(calculation.otherTaxes.vat.rate)} />
+                    <ResultRow label="Amount" value={formatCurrency(calculation.otherTaxes.vat.amount)} />
+                  </dl>
                 ) : (
-                  <p className="text-gray-500 text-sm">{`Not required (< ₱3M annually)`}</p>
+                  <p className="text-sm text-ed-ink-2">{`Not required (< ₱3M annually)`}</p>
                 )}
               </div>
             </div>
-          </div>
+          </section>
 
           {/* Summary */}
-          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
-            <div className="flex items-center gap-3 mb-4 sm:mb-6">
-              <DollarSign className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" />
-              <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Tax Summary</h2>
+          <section className="ds-card p-4 sm:p-6" aria-labelledby="tax-summary-heading" aria-live="polite">
+            <div className="mb-4 flex items-center gap-3 sm:mb-6">
+              <DollarSign className="size-5 text-ed-navy sm:size-6" aria-hidden />
+              <h2 id="tax-summary-heading">Tax summary</h2>
             </div>
 
-            <div className="bg-purple-50 rounded-lg p-4">
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-purple-700">Recommended Method:</span>
-                  <span className="font-medium">{calculation.summary.method}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-purple-700">Income Tax:</span>
-                  <span className="font-medium">{formatCurrency(calculation.summary.totalIncomeTax)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-purple-700">Other Taxes (Percentage/VAT):</span>
-                  <span className="font-medium">{formatCurrency(calculation.summary.totalOtherTax)}</span>
-                </div>
-                <div className="flex justify-between border-t border-purple-200 pt-2 font-semibold text-base">
-                  <span className="text-purple-900">Total Tax Amount:</span>
-                  <span className="text-purple-600">{formatCurrency(calculation.summary.totalAllTaxes)}</span>
-                </div>
-                <div className="flex justify-between border-t border-purple-200 pt-2 font-bold text-lg">
-                  <span className="text-purple-900">Net Income After All Taxes:</span>
-                  <span className="text-green-600">{formatCurrency(calculation.summary.netIncome)}</span>
-                </div>
+            <dl className="ds-result ds-result-total space-y-2">
+              <ResultRow label="Recommended method" value={<span className="font-sans-ed">{calculation.summary.method}</span>} />
+              <ResultRow label="Income tax" value={formatCurrency(calculation.summary.totalIncomeTax)} />
+              <ResultRow label="Other taxes (percentage/VAT)" value={formatCurrency(calculation.summary.totalOtherTax)} />
+              <ResultRow strong className="border-t border-ed-rule-strong pt-2 text-base" label="Total tax amount" value={formatCurrency(calculation.summary.totalAllTaxes)} />
+              <div className="flex items-baseline justify-between gap-2 border-t border-ed-navy pt-2">
+                <dt className="font-serif-ed text-lg font-semibold">Net income after all taxes</dt>
+                <dd className="ds-figure text-right text-xl font-bold text-ed-navy-ink sm:text-2xl">{formatCurrency(calculation.summary.netIncome)}</dd>
               </div>
-            </div>
-          </div>
+            </dl>
+          </section>
         </>
       )}
 
       {/* Important Information */}
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 sm:p-4">
+      <aside className="ds-notice ds-notice-navy">
         <div className="flex items-start gap-3">
-          <Receipt className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+          <Receipt className="mt-1 size-5 shrink-0 text-ed-navy" aria-hidden />
           <div>
-            <h4 className="font-medium text-blue-800 mb-2 text-sm sm:text-base">
-              BIR Filing Requirements - {calculation?.filingPeriod === 'quarterly' ? 'Quarterly' : 'Annual'} Filing
-            </h4>
-            <div className="text-xs sm:text-sm text-blue-700 leading-relaxed space-y-2">
+            <h3 className="mb-2">
+              BIR filing requirements: {calculation?.filingPeriod === 'quarterly' ? 'quarterly' : 'annual'} filing
+            </h3>
+            <ul className="space-y-2 text-sm text-ed-ink-2">
               {calculation?.filingPeriod === 'quarterly' && (
                 <>
-                  <div>
-                    <strong>Quarterly Income Tax:</strong> BIR Form 1701Q (May 15, Aug 15, Nov 15, Jan 31)
-                  </div>
-                  <div>
-                    <strong>Monthly Percentage Tax/VAT:</strong> BIR Form 2551M/2550M (25th of following month)
-                  </div>
-                  <div>
-                    <strong>Annual Income Tax Return:</strong> BIR Form 1701 (April 15 of following year)
-                  </div>
+                  <li><strong className="text-ed-ink">Quarterly income tax:</strong> BIR Form 1701Q (May 15, Aug 15, Nov 15, Jan 31)</li>
+                  <li><strong className="text-ed-ink">Monthly percentage tax/VAT:</strong> BIR Form 2551M/2550M (25th of following month)</li>
+                  <li><strong className="text-ed-ink">Annual income tax return:</strong> BIR Form 1701 (April 15 of following year)</li>
                 </>
               )}
               {calculation?.filingPeriod === 'yearly' && (
                 <>
-                  <div>
-                    <strong>Annual Income Tax Return:</strong> BIR Form 1701 (April 15 of following year)
-                  </div>
-                  <div>
-                    <strong>Monthly Percentage Tax/VAT:</strong> BIR Form 2551M/2550M (25th of following month)
-                  </div>
-                  <div>
-                    <strong>Note:</strong> If selecting annual filing, ensure you meet BIR requirements for this option
-                  </div>
+                  <li><strong className="text-ed-ink">Annual income tax return:</strong> BIR Form 1701 (April 15 of following year)</li>
+                  <li><strong className="text-ed-ink">Monthly percentage tax/VAT:</strong> BIR Form 2551M/2550M (25th of following month)</li>
+                  <li><strong className="text-ed-ink">Note:</strong> If selecting annual filing, ensure you meet BIR requirements for this option</li>
                 </>
               )}
-              <div>
-                <strong>Registration:</strong> Must register as self-employed with BIR and obtain TIN/COR
-              </div>
-              <div>
-                <strong>Tax Method:</strong> Choose between Graduated Tax (0%-35%) or 8% Flat Tax - must be consistently applied
-              </div>
-            </div>
+              <li><strong className="text-ed-ink">Registration:</strong> Must register as self-employed with BIR and obtain TIN/COR</li>
+              <li><strong className="text-ed-ink">Tax method:</strong> Choose between Graduated Tax (0%–35%) or 8% Flat Tax; must be consistently applied</li>
+            </ul>
           </div>
         </div>
-      </div>
+      </aside>
 
       {/* Disclaimer */}
-      <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 sm:p-4">
+      <aside className="ds-notice ds-notice-warning">
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+          <AlertCircle className="mt-1 size-5 shrink-0 text-ed-warning" aria-hidden />
           <div>
-            <h4 className="font-medium text-amber-800 mb-1 text-sm sm:text-base">Important Disclaimer</h4>
-            <div className="text-xs sm:text-sm text-amber-700 leading-relaxed space-y-1">
-              <p>• This is an <strong>educational and reference tool</strong> only for freelancers and self-employed individuals.</p>
-              <p>• Tax calculations are based on current BIR regulations (2025) including the ₱3M thresholds for 8% flat tax and VAT registration.</p>
-              <p>• <strong>Filing period calculations</strong> are estimates - actual tax obligations depend on your chosen filing method and business structure.</p>
-              <p>• <strong>Percentage tax (3%) and VAT (12%)</strong> calculations assume standard rates - special cases may apply differently.</p>
-              <p>• Actual tax computation should be verified with the <strong>Bureau of Internal Revenue (BIR)</strong> or a licensed tax professional.</p>
-              <p>• <strong>Important:</strong> Register with BIR as self-employed and obtain proper TIN/COR before conducting business.</p>
-              <p>• Consider consulting a tax professional for complex situations, multiple income sources, or business registration requirements.</p>
-            </div>
+            <h3 className="mb-1">Important disclaimer</h3>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-ed-ink-2">
+              <li>This is an <strong className="text-ed-ink">educational and reference tool</strong> only for freelancers and self-employed individuals.</li>
+              <li>Tax calculations are based on current BIR regulations (2025) including the ₱3M thresholds for 8% flat tax and VAT registration.</li>
+              <li><strong className="text-ed-ink">Filing period calculations</strong> are estimates; actual tax obligations depend on your chosen filing method and business structure.</li>
+              <li><strong className="text-ed-ink">Percentage tax (3%) and VAT (12%)</strong> calculations assume standard rates; special cases may apply differently.</li>
+              <li>Actual tax computation should be verified with the <strong className="text-ed-ink">Bureau of Internal Revenue (BIR)</strong> or a licensed tax professional.</li>
+              <li><strong className="text-ed-ink">Important:</strong> Register with BIR as self-employed and obtain proper TIN/COR before conducting business.</li>
+              <li>Consider consulting a tax professional for complex situations, multiple income sources, or business registration requirements.</li>
+            </ul>
           </div>
         </div>
-      </div>
+      </aside>
     </div>
   );
 };

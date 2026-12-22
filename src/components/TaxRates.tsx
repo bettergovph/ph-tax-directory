@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { DollarSign, TrendingUp, Info, Calendar } from 'lucide-react';
+import { Table2, Info, Calendar } from 'lucide-react';
+import { Badge, Button } from '@/components/ui';
 import { TAX_RATES } from '@/data/taxRates';
 
 const TaxRates: React.FC = () => {
@@ -33,178 +34,134 @@ const TaxRates: React.FC = () => {
     }).format(amount);
   };
 
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'Income Tax': return 'blue';
-      case 'Business Tax': return 'green';
-      case 'Withholding Tax': return 'purple';
-      case 'Other Taxes': return 'orange';
-      case 'Contributions': return 'indigo';
-      default: return 'gray';
-    }
-  };
-
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-green-100 rounded-lg flex items-center justify-center">
-            <DollarSign className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
-          </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Tax Rates & Tables</h2>
-            <p className="text-sm sm:text-base text-gray-600">Current tax rates and contribution schedules</p>
-          </div>
-        </div>
-
-        {/* Category Filter */}
-        <div className="flex flex-wrap gap-2">
+      {/* Category Filter */}
+      <div className="border border-ed-rule bg-ed-paper-2 p-3 md:p-5">
+        <p id="rate-filter-label" className="ds-label mb-2">Filter by category</p>
+        <div className="flex flex-wrap gap-2" role="group" aria-labelledby="rate-filter-label">
           {categories.map(category => (
-            <button
+            <Button
               key={category}
+              variant="toggle"
+              size="sm"
+              active={selectedCategory === category}
               onClick={() => setSelectedCategory(category)}
-              className={`px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-                selectedCategory === category
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
             >
-              {category === 'all' ? 'All Categories' : category}
-            </button>
+              {category === 'all' ? 'All categories' : category}
+            </Button>
           ))}
         </div>
       </div>
 
       {/* Tax Rates */}
-      {filteredRates.map((taxRate, index) => {
-        const color = getCategoryColor(taxRate.category);
-
-        return (
-          <div key={index} className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex-1">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className={`flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-${color}-100 text-${color}-800`}>
-                    <TrendingUp className="w-4 h-4" />
-                    {taxRate.category}
-                  </div>
-                  <div className="flex items-center gap-1 text-sm text-gray-600">
-                    <Calendar className="w-4 h-4" />
-                    Effective: {taxRate.effectiveDate}
-                  </div>
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">{taxRate.type}</h3>
-                <p className="text-gray-600 mb-4">{taxRate.description}</p>
-              </div>
-            </div>
-
-            {/* Rate Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-3 px-4 font-medium text-gray-900">Income Range</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-900">Tax Rate</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-900">Description</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {taxRate.rates.map((rate, rateIndex) => (
-                    <tr key={rateIndex} className="border-b border-gray-100 hover:bg-gray-50">
-                      <td className="py-3 px-4">
-                        {rate.max ? (
-                          <span className="font-mono text-sm">
-                            {formatAmount(rate.min)} - {formatAmount(rate.max)}
-                          </span>
-                        ) : rate.min > 0 ? (
-                          <span className="font-mono text-sm">
-                            {formatAmount(rate.min)} and above
-                          </span>
-                        ) : (
-                          <span className="font-mono text-sm">All amounts</span>
-                        )}
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-sm font-medium bg-${color}-100 text-${color}-800`}>
-                          {formatRate(rate.rate)}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-sm text-gray-600">
-                        {rate.description}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Additional Information for Progressive Rates */}
-            {taxRate.type.includes('Individual Income Tax') && (
-              <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <div className="flex items-start gap-2">
-                  <Info className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <h4 className="font-medium text-blue-900 mb-1">Progressive Tax Calculation</h4>
-                    <p className="text-sm text-blue-700">
-                      Tax is computed progressively. For example, if your annual taxable income is ₱500,000:
-                      First ₱250,000 = ₱0, Next ₱150,000 = ₱30,000 (20%), Next ₱100,000 = ₱25,000 (25%),
-                      Total tax = ₱55,000.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Additional Information for Contributions */}
-            {taxRate.category === 'Contributions' && (
-              <div className="mt-4 p-4 bg-indigo-50 border border-indigo-200 rounded-lg">
-                <div className="flex items-start gap-2">
-                  <Info className="w-5 h-5 text-indigo-600 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <h4 className="font-medium text-indigo-900 mb-1">Contribution Details</h4>
-                    <div className="text-sm text-indigo-700 space-y-1">
-                      {taxRate.type.includes('SSS') && (
-                        <p>• SSS contributions are based on salary brackets with minimum of ₱4,000 and maximum of ₱35,000</p>
-                      )}
-                      {taxRate.type.includes('PhilHealth') && (
-                        <p>• PhilHealth has minimum premium of ₱550/month and maximum of ₱5,500/month</p>
-                      )}
-                      {taxRate.type.includes('Pag-IBIG') && (
-                        <p>• Pag-IBIG contributions are capped at ₱300/month for both employee and employer</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
+      {filteredRates.map((taxRate, index) => (
+        <section key={index} className="ds-card p-4 sm:p-6" aria-labelledby={`rate-${index}`}>
+          <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Badge variant="blue" size="sm">{taxRate.category}</Badge>
+            <span className="flex items-center gap-1 font-mono-ed text-xs uppercase tracking-[0.08em] text-ed-ink-2">
+              <Calendar className="size-3.5" aria-hidden />
+              Effective {taxRate.effectiveDate}
+            </span>
           </div>
-        );
-      })}
+          <h2 id={`rate-${index}`} className="mb-2">{taxRate.type}</h2>
+          <p className="mb-4 text-ed-ink-2">{taxRate.description}</p>
+
+          {/* Rate Table */}
+          <div className="ds-table-scroll" role="region" aria-labelledby={`rate-${index}`} tabIndex={0}>
+            <table className="ds-table">
+              <thead>
+                <tr>
+                  <th scope="col">Income range</th>
+                  <th scope="col">Tax rate</th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                {taxRate.rates.map((rate, rateIndex) => (
+                  <tr key={rateIndex} className="hover:bg-ed-paper-2">
+                    <td className="ds-figure whitespace-nowrap">
+                      {rate.max
+                        ? <>{formatAmount(rate.min)} – {formatAmount(rate.max)}</>
+                        : rate.min > 0
+                          ? <>{formatAmount(rate.min)} and above</>
+                          : 'All amounts'}
+                    </td>
+                    <td className="ds-figure whitespace-nowrap text-base font-bold text-ed-navy-ink">
+                      {formatRate(rate.rate)}
+                    </td>
+                    <td className="text-ed-ink-2">{rate.description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Additional Information for Progressive Rates */}
+          {taxRate.type.includes('Individual Income Tax') && (
+            <div className="ds-notice ds-notice-navy mt-4 p-4 md:p-4">
+              <div className="flex items-start gap-2">
+                <Info className="mt-0.5 size-5 shrink-0 text-ed-navy" aria-hidden />
+                <div>
+                  <h3 className="mb-1 text-base">Progressive tax calculation</h3>
+                  <p className="text-sm text-ed-ink-2">
+                    Tax is computed progressively. For example, if your annual taxable income is ₱500,000:
+                    First ₱250,000 = ₱0, Next ₱150,000 = ₱30,000 (20%), Next ₱100,000 = ₱25,000 (25%),
+                    Total tax = ₱55,000.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Additional Information for Contributions */}
+          {taxRate.category === 'Contributions' && (
+            <div className="ds-notice ds-notice-navy mt-4 p-4 md:p-4">
+              <div className="flex items-start gap-2">
+                <Info className="mt-0.5 size-5 shrink-0 text-ed-navy" aria-hidden />
+                <div>
+                  <h3 className="mb-1 text-base">Contribution details</h3>
+                  <ul className="list-disc space-y-1 pl-5 text-sm text-ed-ink-2">
+                    {taxRate.type.includes('SSS') && (
+                      <li>SSS contributions are based on salary brackets with minimum of ₱4,000 and maximum of ₱35,000</li>
+                    )}
+                    {taxRate.type.includes('PhilHealth') && (
+                      <li>PhilHealth has minimum premium of ₱550/month and maximum of ₱5,500/month</li>
+                    )}
+                    {taxRate.type.includes('Pag-IBIG') && (
+                      <li>Pag-IBIG contributions are capped at ₱300/month for both employee and employer</li>
+                    )}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      ))}
 
       {filteredRates.length === 0 && (
-        <div className="bg-white rounded-xl shadow-lg p-12 text-center">
-          <DollarSign className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No rates found</h3>
-          <p className="text-gray-600">Try selecting a different category.</p>
+        <div className="ds-empty text-center">
+          <Table2 className="mx-auto mb-4 size-12 text-ed-rule-strong" aria-hidden />
+          <h2 className="mb-2 text-lg md:text-xl">No rates found</h2>
+          <p className="text-ed-ink-2">Try selecting a different category.</p>
         </div>
       )}
 
       {/* Important Notes */}
-      <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6">
+      <aside className="ds-notice ds-notice-warning">
         <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0" />
+          <Info className="mt-1 size-5 shrink-0 text-ed-warning" aria-hidden />
           <div>
-            <h3 className="font-medium text-yellow-800 mb-2">Important Notes</h3>
-            <ul className="text-sm text-yellow-700 space-y-1">
-              <li>• Tax rates are subject to change based on new laws and regulations</li>
-              <li>• Some rates may have specific conditions or exemptions</li>
-              <li>• Always verify current rates with the BIR for official transactions</li>
-              <li>• Professional consultation is recommended for complex tax situations</li>
+            <h2 className="mb-2 text-lg md:text-xl">Important notes</h2>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-ed-ink-2">
+              <li>Tax rates are subject to change based on new laws and regulations</li>
+              <li>Some rates may have specific conditions or exemptions</li>
+              <li>Always verify current rates with the BIR for official transactions</li>
+              <li>Professional consultation is recommended for complex tax situations</li>
             </ul>
           </div>
         </div>
-      </div>
+      </aside>
     </div>
   );
 };

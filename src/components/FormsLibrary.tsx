@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { FileText, Download, Search, Filter, Calendar, Users, Building, Receipt, Clock } from 'lucide-react';
+import { FileText, Download, Search, Filter, Calendar, Users, Building, Receipt, Clock, ArrowLeft } from 'lucide-react';
 import { BIRForm } from '@/types/directory';
 import { BIR_FORMS } from '@/data/birForms';
+import { Badge } from '@/components/ui';
 
 const FormsLibrary: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -25,93 +26,81 @@ const FormsLibrary: React.FC = () => {
     return matchesSearch && matchesCategory;
   });
 
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'individual': return 'blue';
-      case 'business': return 'green';
-      case 'withholding': return 'purple';
-      case 'registration': return 'orange';
-      case 'other': return 'gray';
-      default: return 'gray';
-    }
-  };
+  const formMeta = (form: BIRForm) => (
+    <div className="mb-2 flex flex-wrap items-center gap-2">
+      <span className="whitespace-nowrap bg-ed-navy-ink px-2.5 py-1 font-mono-ed text-xs font-bold text-white">
+        BIR Form {form.formNumber}
+      </span>
+      <Badge size="sm">{form.category}</Badge>
+      {form.frequency && (
+        <span className="flex items-center gap-1 whitespace-nowrap font-mono-ed text-xs uppercase tracking-[0.08em] text-ed-ink-2">
+          <Clock className="size-3" aria-hidden /> {form.frequency}
+        </span>
+      )}
+    </div>
+  );
 
-  const getFrequencyIcon = (frequency?: string) => {
-    switch (frequency) {
-      case 'monthly': return '📅';
-      case 'quarterly': return '📆';
-      case 'annually': return '🗓️';
-      case 'as-needed': return '⏰';
-      default: return '📋';
-    }
-  };
+  const dueDate = (date: string) => (
+    <p className="flex items-center gap-2 text-sm font-medium text-ed-warning">
+      <Calendar className="size-4 shrink-0" aria-hidden />
+      <span className="break-words">Due: {date}</span>
+    </p>
+  );
+
+  const downloadLink = (
+    <a
+      href="https://www.bir.gov.ph"
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={(e) => e.stopPropagation()}
+      className="ds-button ds-button-solid w-full sm:w-auto"
+    >
+      <Download className="size-4" aria-hidden />
+      Download
+    </a>
+  );
 
   const renderFormDetails = (form: BIRForm) => (
-    <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
-            <span className="bg-gray-900 text-white px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">
-              BIR Form {form.formNumber}
-            </span>
-            <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-${getCategoryColor(form.category)}-100 text-${getCategoryColor(form.category)}-800 whitespace-nowrap`}>
-              <FileText className="w-3 h-3" />
-              {form.category}
-            </div>
-            {form.frequency && (
-              <span className="text-xs sm:text-sm text-gray-600 flex items-center gap-1 whitespace-nowrap">
-                {getFrequencyIcon(form.frequency)} {form.frequency}
-              </span>
-            )}
-          </div>
-          <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">{form.title}</h3>
-          <p className="text-sm sm:text-base text-gray-600 mb-4">{form.description}</p>
+    <article className="ds-card p-4 sm:p-6">
+      <button type="button" onClick={() => setSelectedForm(null)} className="arrow-link mb-4">
+        <ArrowLeft className="size-4" aria-hidden />
+        Back to forms library
+      </button>
 
-          {form.dueDate && (
-            <div className="flex items-center gap-2 text-xs sm:text-sm text-orange-700 mb-4">
-              <Calendar className="w-4 h-4" />
-              <span>Due: {form.dueDate}</span>
-            </div>
-          )}
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
+          {formMeta(form)}
+          <h2 className="mb-2">{form.title}</h2>
+          <p className="mb-4 text-ed-ink-2">{form.description}</p>
+          {form.dueDate && dueDate(form.dueDate)}
         </div>
-
-        <div className="flex flex-col gap-2 w-full sm:w-auto sm:ml-4 mt-3 sm:mt-0">
-          <button
-            onClick={() => window.open('https://www.bir.gov.ph', '_blank')}
-            className="flex items-center justify-center gap-2 px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-xs sm:text-sm font-medium w-full sm:w-auto"
-          >
-            <Download className="w-4 h-4" />
-            Download
-          </button>
-        </div>
+        <div className="sm:ml-4">{downloadLink}</div>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
-        {/* Applicable To */}
+      <div className="grid gap-6 border-t border-ed-rule pt-6 lg:grid-cols-2">
         <div>
-          <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
-            <Users className="w-4 h-4 text-blue-600" />
-            Applicable To
-          </h4>
-          <div className="space-y-2">
+          <h3 className="mb-3 flex items-center gap-2 text-base">
+            <Users className="size-4 text-ed-navy" aria-hidden />
+            Applicable to
+          </h3>
+          <ul className="space-y-2">
             {form.applicableTo.map((item, index) => (
-              <div key={index} className="bg-blue-50 border border-blue-200 rounded-lg p-2">
-                <span className="text-sm text-blue-800">{item}</span>
-              </div>
+              <li key={index} className="border-l-2 border-ed-navy bg-ed-paper-2 px-3 py-2 text-sm text-ed-ink">
+                {item}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
-        {/* Filing Instructions */}
         <div>
-          <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
-            <FileText className="w-4 h-4 text-green-600" />
-            Filing Instructions
-          </h4>
+          <h3 className="mb-3 flex items-center gap-2 text-base">
+            <FileText className="size-4 text-ed-navy" aria-hidden />
+            Filing instructions
+          </h3>
           <ol className="space-y-2">
             {form.instructions.map((instruction, index) => (
-              <li key={index} className="text-sm text-gray-700 flex items-start gap-2">
-                <span className="bg-green-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-medium flex-shrink-0 mt-0.5">
+              <li key={index} className="flex items-start gap-2 text-sm text-ed-ink-2">
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center bg-ed-navy font-mono-ed text-xs font-semibold text-white">
                   {index + 1}
                 </span>
                 {instruction}
@@ -121,19 +110,19 @@ const FormsLibrary: React.FC = () => {
         </div>
       </div>
 
-      {/* Related Forms */}
       {form.relatedForms && form.relatedForms.length > 0 && (
-        <div className="mt-6 pt-4 border-t border-gray-200">
-          <h4 className="font-medium text-gray-900 mb-3">Related Forms</h4>
+        <div className="mt-6 border-t border-ed-rule pt-4">
+          <h3 className="mb-3 text-base">Related forms</h3>
           <div className="flex flex-wrap gap-2">
             {form.relatedForms.map((relatedForm, index) => (
               <button
                 key={index}
+                type="button"
                 onClick={() => {
                   const form = BIR_FORMS.find(f => f.formNumber === relatedForm);
                   if (form) setSelectedForm(form);
                 }}
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm transition-colors"
+                className="ds-button ds-button-toggle ds-button-sm font-mono-ed"
               >
                 BIR Form {relatedForm}
               </button>
@@ -141,16 +130,7 @@ const FormsLibrary: React.FC = () => {
           </div>
         </div>
       )}
-
-      <div className="mt-6 pt-4 border-t border-gray-200">
-        <button
-          onClick={() => setSelectedForm(null)}
-          className="text-blue-600 hover:text-blue-800 font-medium text-sm"
-        >
-          ← Back to Forms Library
-        </button>
-      </div>
-    </div>
+    </article>
   );
 
   if (selectedForm) {
@@ -159,36 +139,32 @@ const FormsLibrary: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-green-100 rounded-lg flex items-center justify-center">
-            <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
+      {/* Search and Filter */}
+      <div className="border border-ed-rule bg-ed-paper-2 p-3 md:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+          <div className="ds-field flex-1">
+            <label htmlFor="form-search">Search forms</label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ed-ink-2" aria-hidden />
+              <input
+                id="form-search"
+                type="search"
+                placeholder="Form number, title, or description"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="ds-input pl-10"
+              />
+            </div>
           </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Tax Forms Library</h2>
-            <p className="text-sm sm:text-base text-gray-600">Complete collection of BIR forms with filing guidance</p>
-          </div>
-        </div>
-
-        {/* Search and Filter */}
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-            <input
-              type="text"
-              placeholder="Search forms by number, title, or description..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 sm:py-2 text-base sm:text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            />
-          </div>
-          <div className="flex gap-2">
-            <Filter className="w-5 h-5 text-gray-400 mt-2" />
+          <div className="ds-field">
+            <label htmlFor="form-category" className="flex items-center gap-1.5">
+              <Filter className="size-4 text-ed-ink-2" aria-hidden /> Category
+            </label>
             <select
+              id="form-category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-3 py-2.5 sm:py-2 text-base sm:text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="ds-input"
             >
               {categories.map(category => (
                 <option key={category.id} value={category.id}>
@@ -198,93 +174,70 @@ const FormsLibrary: React.FC = () => {
             </select>
           </div>
         </div>
+        <p className="mt-3 text-xs text-ed-ink-2 md:text-sm" aria-live="polite">
+          Showing {filteredForms.length} of {BIR_FORMS.length} forms
+        </p>
       </div>
 
-      {/* Forms Grid */}
-      <div className="grid gap-4">
-        {filteredForms.map((form) => {
-          const color = getCategoryColor(form.category);
+      {/* Forms list */}
+      <ul className="grid gap-4">
+        {filteredForms.map((form) => (
+          <li
+            key={form.formNumber}
+            className="ds-card cursor-pointer p-4 transition-colors hover:border-ed-navy sm:p-6"
+            onClick={() => setSelectedForm(form)}
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0 flex-1">
+                {formMeta(form)}
+                <h2 className="mb-2 break-words text-lg md:text-xl">{form.title}</h2>
+                <p className="mb-3 break-words text-sm text-ed-ink-2 sm:text-base">{form.description}</p>
 
-          return (
-            <div key={form.formNumber} className="bg-white rounded-xl shadow-lg p-4 sm:p-6 hover:shadow-xl transition-shadow cursor-pointer" onClick={() => setSelectedForm(form)}>
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-0">
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
-                    <span className="bg-gray-900 text-white px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">
-                      BIR Form {form.formNumber}
+                <div className="mb-3 flex flex-wrap gap-1.5 sm:gap-2">
+                  {form.applicableTo.slice(0, 3).map((item, index) => (
+                    <span key={index} className="break-words border border-ed-rule bg-ed-paper-2 px-2 py-1 text-xs text-ed-ink-2">
+                      {item}
                     </span>
-                    <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-${color}-100 text-${color}-800 whitespace-nowrap`}>
-                      <FileText className="w-3 h-3" />
-                      {form.category}
-                    </div>
-                    {form.frequency && (
-                      <span className="text-xs sm:text-sm text-gray-600 flex items-center gap-1 whitespace-nowrap">
-                        {getFrequencyIcon(form.frequency)} {form.frequency}
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2 break-words">{form.title}</h3>
-                  <p className="text-sm sm:text-base text-gray-600 mb-3 break-words">{form.description}</p>
-
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-3">
-                    {form.applicableTo.slice(0, 3).map((item, index) => (
-                      <span key={index} className="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs break-words">
-                        {item}
-                      </span>
-                    ))}
-                    {form.applicableTo.length > 3 && (
-                      <span className="text-gray-500 text-xs whitespace-nowrap">+{form.applicableTo.length - 3} more</span>
-                    )}
-                  </div>
-
-                  {form.dueDate && (
-                    <div className="flex items-center gap-2 text-xs sm:text-sm text-orange-700">
-                      <Calendar className="w-4 h-4 flex-shrink-0" />
-                      <span className="break-words">Due: {form.dueDate}</span>
-                    </div>
+                  ))}
+                  {form.applicableTo.length > 3 && (
+                    <span className="self-center whitespace-nowrap text-xs text-ed-ink-2">+{form.applicableTo.length - 3} more</span>
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-2 sm:ml-4 w-full sm:w-auto">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      window.open('https://www.bir.gov.ph', '_blank');
-                    }}
-                    className="flex items-center justify-center gap-2 px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-xs sm:text-sm font-medium w-full sm:w-auto"
-                  >
-                    <Download className="w-4 h-4" />
-                    Download
-                  </button>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedForm(form);
-                    }}
-                    className="flex items-center justify-center gap-2 px-3 sm:px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-xs sm:text-sm font-medium w-full sm:w-auto"
-                  >
-                    <FileText className="w-4 h-4" />
-                    Details
-                  </button>
-                </div>
+                {form.dueDate && dueDate(form.dueDate)}
+              </div>
+
+              <div className="flex w-full flex-col gap-2 sm:ml-4 sm:w-auto sm:flex-row">
+                {downloadLink}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedForm(form);
+                  }}
+                  className="ds-button ds-button-ghost w-full sm:w-auto"
+                >
+                  <FileText className="size-4" aria-hidden />
+                  Details<span className="sr-only"> for BIR Form {form.formNumber}</span>
+                </button>
               </div>
             </div>
-          );
-        })}
-      </div>
+          </li>
+        ))}
+      </ul>
 
       {filteredForms.length === 0 && (
-        <div className="bg-white rounded-xl shadow-lg p-12 text-center">
-          <FileText className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No forms found</h3>
-          <p className="text-gray-600">Try adjusting your search or filter criteria.</p>
+        <div className="ds-empty text-center">
+          <FileText className="mx-auto mb-4 size-12 text-ed-rule-strong" aria-hidden />
+          <h2 className="mb-2 text-lg md:text-xl">No forms found</h2>
+          <p className="text-ed-ink-2">Try adjusting your search or filter criteria.</p>
         </div>
       )}
 
       {/* Additional Information */}
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
-        <h3 className="font-medium text-blue-900 mb-2">Need Help?</h3>
-        <p className="text-sm text-blue-700 mb-3">
+      <aside className="ds-notice ds-notice-navy">
+        <h2 className="mb-2 text-lg md:text-xl">Need help?</h2>
+        <p className="mb-3 text-sm text-ed-ink-2">
           For the most up-to-date forms and detailed instructions, visit the official BIR website.
           All forms include step-by-step filing guidance and requirements.
         </p>
@@ -292,12 +245,11 @@ const FormsLibrary: React.FC = () => {
           href="https://www.bir.gov.ph"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium text-sm"
+          className="arrow-link"
         >
-          <FileText className="w-4 h-4" />
-          Visit BIR Official Website
+          Visit BIR official website <span aria-hidden="true">↗</span>
         </a>
-      </div>
+      </aside>
     </div>
   );
 };
