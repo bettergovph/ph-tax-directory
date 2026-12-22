@@ -82,7 +82,7 @@ This platform is intended for general informational and educational purposes onl
 
 ## License
 
-This project is part of [BetterGov.ph](https://www.bettergov.ph/)
+This project is part of [BetterGov.ph](https://www.bettergov.ph/) and is licensed under the [MIT License](LICENSE).
 
 ## Related Links
 
