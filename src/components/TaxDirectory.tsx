@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { useLocation, useParams, useNavigate } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import { TaxType, TAX_TYPES } from '@/types/tax';
@@ -7,15 +7,27 @@ import { Footer } from '@/components/layout/Footer';
 import { PageMasthead } from '@/components/layout/PageMasthead';
 import { getSection, sectionFromPath } from '@/data/sections';
 import TaxTypeSelector from '@/components/TaxTypeSelector';
-import CompensationTaxCalculator from '@/components/CompensationTaxCalculator';
-import VATCalculator from '@/components/VATCalculator';
-import CustomsDutyCalculator from '@/components/CustomsDutyCalculator';
-import FreelancerTaxCalculator from '@/components/FreelancerTaxCalculator';
-import TaxpayerCategories from '@/components/TaxpayerCategories';
-import FormsLibrary from '@/components/FormsLibrary';
-import FilingCalendar from '@/components/FilingCalendar';
-import TaxRates from '@/components/TaxRates';
-import FAQs from '@/components/FAQs';
+
+// Each section loads on demand, so a visitor only downloads the page they open.
+const CompensationTaxCalculator = lazy(() => import('@/components/CompensationTaxCalculator'));
+const VATCalculator = lazy(() => import('@/components/VATCalculator'));
+const CustomsDutyCalculator = lazy(() => import('@/components/CustomsDutyCalculator'));
+const FreelancerTaxCalculator = lazy(() => import('@/components/FreelancerTaxCalculator'));
+const TaxpayerCategories = lazy(() => import('@/components/TaxpayerCategories'));
+const FormsLibrary = lazy(() => import('@/components/FormsLibrary'));
+const FilingCalendar = lazy(() => import('@/components/FilingCalendar'));
+const TaxRates = lazy(() => import('@/components/TaxRates'));
+const FAQs = lazy(() => import('@/components/FAQs'));
+
+/** Placeholder while a section's code loads. */
+const SectionLoading = () => (
+  <div className="ds-card space-y-3 p-4 sm:p-6" role="status">
+    <span className="sr-only">Loading…</span>
+    <span className="skeleton h-6 w-1/3" />
+    <span className="skeleton h-11 w-full" />
+    <span className="skeleton h-4 w-2/3" />
+  </div>
+);
 
 const TaxDirectory: React.FC = () => {
   const location = useLocation();
@@ -101,7 +113,9 @@ const TaxDirectory: React.FC = () => {
 
         <div className="ds-container py-6 md:py-10">
           <div className="mx-auto max-w-5xl space-y-6">
-            {renderContent()}
+            <Suspense fallback={<SectionLoading />}>
+              {renderContent()}
+            </Suspense>
 
             <aside className="ds-notice ds-notice-warning" aria-labelledby="disclaimer-heading">
               <div className="flex items-start gap-3">
