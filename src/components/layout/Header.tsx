@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import { Github, Menu, X } from 'lucide-react';
-import { SECTIONS, sectionFromPath } from '@/data/sections';
+import { SECTIONS, matchSection } from '@/data/sections';
 
 const REPOSITORY = 'https://github.com/bettergovph/ph-tax-directory';
 
@@ -16,7 +16,8 @@ const betterGovSites = [
  */
 export function Header() {
   const { pathname } = useLocation();
-  const active = sectionFromPath(pathname);
+  // No tab is active on a 404.
+  const active = matchSection(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { SECTIONS } from '@/data/sections';
 
 const repository = 'https://github.com/bettergovph/ph-tax-directory';

@@ -200,7 +200,7 @@
   .skeleton { @apply block animate-pulse bg-ed-rule; }
 
   /*
-    Page-load build, copied from bettergovph-about (src/styles/site.css › Builds).
+    Page-load build.
     Each .enter element rises 28px and fades in; --d staggers them (see utils/enter.ts).
     The reduced-motion rule at the end of this file turns it off.
   */
@@ -208,7 +208,7 @@
   @keyframes site-enter { from { opacity: 0; transform: translate3d(0, 28px, 0); } }
 
   /*
-    Scroll build, also from bettergovph-about. useReveal() adds .reveal-ready once it is
+    Scroll build. useReveal() adds .reveal-ready once it is
     watching, so nothing is hidden before then; it sets [data-revealed] as each .reveal scrolls in
     (an attribute, so React re-rendering className can't undo it).
     Color transitions are listed too, so hover effects on revealed cards keep easing.

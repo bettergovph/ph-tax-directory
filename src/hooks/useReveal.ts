@@ -1,10 +1,9 @@
 /*
- * Scroll builds, ported from bettergovph-about (src/components/site/reveal.ts).
- * An element with the class "reveal" rises into place the first time it scrolls
+ * Scroll builds. An element with the class "reveal" rises into place the first time it scrolls
  * into view. Nothing is hidden until this runs, so pages read fully without
  * JavaScript, and reduced motion shows everything at once.
  *
- * Unlike the about site, figures don't count up: amounts must never animate
+ * Figures don't count up: amounts must never animate
  * (DESIGN.md › Motion).
  *
  * "Shown" is a data-revealed attribute, not a class: React rewrites className

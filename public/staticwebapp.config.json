@@ -1,0 +1,13 @@
+{
+  "trailingSlash": "never",
+  "navigationFallback": {
+    "rewrite": "/__spa-fallback.html",
+    "exclude": ["/assets/*", "/*.{css,js,json,png,jpg,jpeg,gif,svg,ico,webp,woff,woff2,txt,xml}"]
+  },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff"
+  },
+  "routes": [
+    { "route": "/assets/*", "headers": { "Cache-Control": "public, max-age=31536000, immutable" } }
+  ]
+}

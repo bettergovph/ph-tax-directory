@@ -10,6 +10,8 @@ PH Tax Directory uses the [BetterGov.ph design system](https://bettergov.ph/desi
 | Layout components | `src/components/layout/` (`Header`, `Footer`, `PageMasthead`) |
 | UI primitives | `src/components/ui/` (`Button`, `Card`, `Badge`, `ResultRow`) |
 | Section list (nav, footer, mastheads) | `src/data/sections.ts` |
+| Routes (one module per page, shared section layout) | `src/routes.ts`, `src/routes/` |
+| HTML shell, meta tags, error page | `src/root.tsx`, `src/page-meta.ts` |
 
 Use tokens instead of Tailwind's default palette. Don't use `gray-*`, `blue-*`, `green-*` and so on.
 
@@ -106,7 +108,7 @@ Pages build in on load, and content builds in as it scrolls into view.
 
 - **`.enter`**: the element fades in while rising 28px, over 1s with `cubic-bezier(0.16, 1, 0.3, 1)`. It's CSS only and needs no JavaScript.
 - **Stagger:** `style={enterDelay(seconds)}` from `src/utils/enter.ts` sets `--d`. The page banner runs context label at 0s → title at 0.08s → lede at 0.2s → extra content at 0.3s → aside at 0.36s. The page content follows at 0.3s.
-- **Replays on every section change:** `<main>` is keyed by section in `TaxDirectory.tsx`. Switching tax type inside the calculators doesn't replay it.
+- **Replays on every section change:** `<main>` is keyed by section in the section layout (`src/routes/_section.tsx`). Switching tax type inside the calculators doesn't replay it.
 - **`.reveal`** (scroll build): `useReveal()` in `src/hooks/useReveal.ts` watches `#main-content`. Each `.reveal` element rises 32px and fades in the first time it scrolls into view. The hook marks it with a `data-revealed` attribute, not a class, because React rewrites `className` whenever a component changes its classes (for example an expanded card), which would hide it again. Anything already on screen when the page loads stays put. Elements added later, such as lazy-loaded sections or filtered lists, are picked up too. Use it on list cards, tax-rate tables, FAQ rows and notices. To stagger reveals, set `--reveal-d`, not `--d`: custom properties are inherited, so a parent `.enter`'s `--d` would delay every card inside it. Figures never count up.
 - **Not on interactive output:** don't put `.reveal` on calculator results or on content inside an expanding panel. Those must appear immediately.
 - **Reduced motion:** the global `prefers-reduced-motion` rule turns both off, and everything shows at once. Without JavaScript nothing is hidden, because `.reveal` only hides once `useReveal()` adds `.reveal-ready`.

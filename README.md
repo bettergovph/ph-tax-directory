@@ -45,9 +45,20 @@ A comprehensive tax directory and calculator for the Philippines, featuring mode
 ## Available Scripts
 
 - `npm run dev` - Start development server with hot reload
-- `npm run build` - Build for production
+- `npm run build` - Build for production (pre-renders every page to `build/client`)
+- `npm run typecheck` - Generate route types and run TypeScript
 - `npm run lint` - Run ESLint to check code quality
 - `npm run preview` - Preview production build locally
+
+## Routing
+
+The app uses [React Router](https://reactrouter.com/) in framework mode.
+
+- **Routes** are declared in `src/routes.ts`. Each page is a module in `src/routes/` that exports its `meta()` (title, description, canonical URL and social tags, built with `src/page-meta.ts`) and its component.
+- **Shared layout:** `src/routes/_section.tsx` wraps every section with the header, masthead, disclaimer and footer. `src/root.tsx` renders the HTML shell, PostHog and the error page.
+- **Clean URLs** such as `/faqs` and `/tax-calculators/vat`. Old `/#/…` links redirect to them.
+- **Pre-rendered:** the site is hosted as static files on Azure Static Web Apps, so `npm run build` renders every route to its own HTML page (`react-router.config.ts`). Any other URL is served `__spa-fallback.html` (see `public/staticwebapp.config.json`), which shows the 404 page.
+- **Adding a page:** add a module in `src/routes/`, register it in `src/routes.ts`, and add its path to `SECTION_PATHS` in `src/data/routes.ts` so it's pre-rendered.
 
 ## Design System
 

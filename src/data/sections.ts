@@ -66,10 +66,16 @@ export const SECTIONS: SectionInfo[] = [
 
 const SECTION_IDS = SECTIONS.map((s) => s.id);
 
+/** The section a pathname belongs to. `/` is the calculators home; any other unknown path (a 404) has none. */
+export function matchSection(pathname: string): DirectorySection | null {
+  if (pathname === '/') return 'tax-calculators';
+  const segment = pathname.slice(1).split('/')[0] as DirectorySection;
+  return SECTION_IDS.includes(segment) ? segment : null;
+}
+
 /** Reads the section from a pathname such as `/tax-calculators/vat`. Unknown paths fall back to calculators. */
 export function sectionFromPath(pathname: string): DirectorySection {
-  const segment = pathname.slice(1).split('/')[0] as DirectorySection;
-  return SECTION_IDS.includes(segment) ? segment : 'tax-calculators';
+  return matchSection(pathname) ?? 'tax-calculators';
 }
 
 export function getSection(id: DirectorySection): SectionInfo {
