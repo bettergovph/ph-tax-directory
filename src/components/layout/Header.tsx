@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { Github } from 'lucide-react';
 import { SECTIONS, sectionFromPath } from '@/data/sections';
 
 const betterGovSites = [
@@ -33,7 +34,9 @@ export function Header() {
               rel="noopener noreferrer"
               className="site-header-source ds-button ds-button-solid"
             >
+              <Github className="size-4" aria-hidden />
               Contribute
+              <span aria-hidden="true">↗</span>
             </a>
           </div>
           <nav aria-label="Main navigation" className="site-nav">

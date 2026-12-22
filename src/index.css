@@ -127,6 +127,8 @@
   .ds-button-toggle { @apply border-ed-rule-strong bg-ed-paper text-ed-navy; }
   .ds-button-toggle:hover:not(:disabled) { @apply border-ed-navy bg-ed-navy-tint; }
   .ds-button-toggle[aria-pressed='true'], .ds-button-toggle[data-active='true'] { @apply border-ed-navy bg-ed-navy text-white; }
+  /* Pressed stays solid on hover (like ds-button-solid); light tint would hide its white label. */
+  .ds-button-toggle:is([aria-pressed='true'], [data-active='true']):hover:not(:disabled) { @apply border-ed-navy-2 bg-ed-navy-2 text-white; }
   .ds-button:hover { @apply no-underline; }
   .ds-button:disabled { @apply cursor-not-allowed opacity-60; }
   .arrow-link { @apply inline-flex min-h-[2.75rem] items-center gap-2 text-sm font-medium text-ed-navy; }
