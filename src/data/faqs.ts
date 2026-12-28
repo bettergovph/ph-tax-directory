@@ -20,7 +20,7 @@ export const FAQS: FAQ[] = [
     answerFil: 'Ang VAT (Value Added Tax) ay 12% na buwis sa mga goods at services para sa mga negosyong may taunang gross sales na higit sa ₱3 milyon. Ang percentage tax ay 3% na buwis sa gross quarterly sales para sa mga negosyong hindi naka-register para sa VAT (taunang sales ≤ ₱3 milyon). Hindi ka maaaring subject sa dalawang buwis na ito nang sabay-sabay.',
     category: 'business',
     tags: ['VAT', 'percentage tax', 'business tax'],
-    relatedForms: ['2550M', '2551Q']
+    relatedForms: ['2550Q', '2551Q']
   },
   {
     id: 'when-file-annual-return',
