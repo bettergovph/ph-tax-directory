@@ -32,7 +32,7 @@ export function Footer() {
               <li><a href="https://www.bir.gov.ph/" target="_blank" rel="noopener noreferrer">Bureau of Internal Revenue</a></li>
               <li><a href="https://customs.gov.ph/" target="_blank" rel="noopener noreferrer">Bureau of Customs</a></li>
               <li><a href="https://bettergov.ph/" target="_blank" rel="noopener noreferrer">BetterGov.ph Portal</a></li>
-              <li><a href="https://discord.com/invite/5xBQmjWm" target="_blank" rel="noopener noreferrer">Join the community</a></li>
+              <li><a href="https://discord.gg/bettergovph" target="_blank" rel="noopener noreferrer">Join the community</a></li>
             </ul>
           </nav>
         </div>

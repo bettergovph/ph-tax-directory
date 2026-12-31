@@ -1,0 +1,43 @@
+name: Wrong calculator result
+description: Report a calculator result that looks wrong or uses an outdated tax rule.
+title: 'Calculator report: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping keep the calculators accurate.
+        **This report is public.** Leave out names, TINs and other personal details. A sample amount that shows the same problem is enough.
+  - type: input
+    id: calculator
+    attributes:
+      label: Calculator
+      description: Filled in for you when you start from the website.
+      placeholder: Value Added Tax (VAT)
+    validations:
+      required: true
+  - type: textarea
+    id: entered
+    attributes:
+      label: What did you enter?
+      description: List every amount and option you chose, so we can get the same result.
+      placeholder: 'VAT inclusive, amount 11,200'
+    validations:
+      required: true
+  - type: textarea
+    id: shown
+    attributes:
+      label: What did the calculator show?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should it show?
+      description: Your own computation is fine. If you are not sure, tell us what looks wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source (optional)
+      description: A BIR, SSS, PhilHealth, Pag-IBIG or Customs page, revenue regulation or form that supports it.
