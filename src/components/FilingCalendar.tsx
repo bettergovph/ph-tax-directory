@@ -38,24 +38,15 @@ const TAX_DEADLINES: TaxDeadline[] = [
     priority: 'high',
     applicableTo: ['Withholding agents', 'Government agencies']
   },
-  {
-    id: 'vat-monthly',
-    title: 'Monthly VAT Declaration',
-    description: 'Monthly value-added tax return and payment',
-    dueDate: '20th of following month',
-    frequency: 'monthly',
-    category: 'business',
-    form: 'BIR Form 2550M',
-    priority: 'high',
-    applicableTo: ['VAT-registered businesses']
-  },
 
   // Quarterly Deadlines
+  // reference: https://www.bir.gov.ph/bir-forms (Income Tax Return, VAT/Percentage Tax Returns)
+  // reference for Form 2550M: RMC 5-2023 and RMC 52-2023 (optional, no deadline)
   {
     id: 'income-tax-individual',
     title: 'Quarterly Income Tax (Individual)',
     description: 'Quarterly income tax return for self-employed and professionals',
-    dueDate: 'Last day of month following quarter',
+    dueDate: 'May 15, August 15 and November 15',
     frequency: 'quarterly',
     category: 'individual',
     form: 'BIR Form 1701Q',
@@ -66,7 +57,7 @@ const TAX_DEADLINES: TaxDeadline[] = [
     id: 'income-tax-corporate',
     title: 'Quarterly Income Tax (Corporate)',
     description: 'Quarterly corporate income tax return',
-    dueDate: 'Last day of month following quarter',
+    dueDate: 'Within 60 days after each of the first three quarters',
     frequency: 'quarterly',
     category: 'business',
     form: 'BIR Form 1702Q',
@@ -77,7 +68,7 @@ const TAX_DEADLINES: TaxDeadline[] = [
     id: 'percentage-tax',
     title: 'Quarterly Percentage Tax',
     description: 'Percentage tax for non-VAT registered businesses',
-    dueDate: 'Last day of month following quarter',
+    dueDate: '25th day of month following quarter',
     frequency: 'quarterly',
     category: 'business',
     form: 'BIR Form 2551Q',
@@ -86,13 +77,13 @@ const TAX_DEADLINES: TaxDeadline[] = [
   },
   {
     id: 'vat-quarterly',
-    title: 'Quarterly VAT Summary',
-    description: 'Quarterly summary of monthly VAT declarations',
+    title: 'Quarterly VAT Return',
+    description: 'Quarterly value-added tax return and payment. The monthly Form 2550M has been optional since January 1, 2023.',
     dueDate: '25th day of month following quarter',
     frequency: 'quarterly',
     category: 'business',
     form: 'BIR Form 2550Q',
-    priority: 'medium',
+    priority: 'high',
     applicableTo: ['VAT-registered businesses']
   },
 

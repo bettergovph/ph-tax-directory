@@ -277,15 +277,15 @@ const FreelancerTaxCalculator: React.FC = () => {
             <ul className="space-y-2 text-sm text-ed-ink-2">
               {calculation?.filingPeriod === 'quarterly' && (
                 <>
-                  <li><strong className="text-ed-ink">Quarterly income tax:</strong> BIR Form 1701Q (May 15, Aug 15, Nov 15, Jan 31)</li>
-                  <li><strong className="text-ed-ink">Monthly percentage tax/VAT:</strong> BIR Form 2551M/2550M (25th of following month)</li>
+                  <li><strong className="text-ed-ink">Quarterly income tax:</strong> BIR Form 1701Q (May 15, Aug 15, Nov 15)</li>
+                  <li><strong className="text-ed-ink">Quarterly percentage tax/VAT:</strong> BIR Form 2551Q/2550Q (25th of month following quarter)</li>
                   <li><strong className="text-ed-ink">Annual income tax return:</strong> BIR Form 1701 (April 15 of following year)</li>
                 </>
               )}
               {calculation?.filingPeriod === 'yearly' && (
                 <>
                   <li><strong className="text-ed-ink">Annual income tax return:</strong> BIR Form 1701 (April 15 of following year)</li>
-                  <li><strong className="text-ed-ink">Monthly percentage tax/VAT:</strong> BIR Form 2551M/2550M (25th of following month)</li>
+                  <li><strong className="text-ed-ink">Quarterly percentage tax/VAT:</strong> BIR Form 2551Q/2550Q (25th of month following quarter)</li>
                   <li><strong className="text-ed-ink">Note:</strong> If selecting annual filing, ensure you meet BIR requirements for this option</li>
                 </>
               )}

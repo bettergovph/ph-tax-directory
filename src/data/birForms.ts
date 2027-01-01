@@ -42,7 +42,7 @@ export const BIR_FORMS: BIRForm[] = [
     description: 'Quarterly income tax return for individuals with business/professional income',
     category: 'individual',
     frequency: 'quarterly',
-    dueDate: 'Last day of month following quarter',
+    dueDate: 'May 15, August 15 and November 15',
     applicableTo: ['Self-employed', 'Professionals', 'Business owners'],
     instructions: [
       'Compute quarterly gross income',
@@ -95,7 +95,7 @@ export const BIR_FORMS: BIRForm[] = [
     description: 'Quarterly income tax return for corporations',
     category: 'business',
     frequency: 'quarterly',
-    dueDate: 'Last day of month following quarter',
+    dueDate: 'Within 60 days after each of the first three quarters',
     applicableTo: ['All corporations'],
     instructions: [
       'Compute quarterly taxable income',
@@ -109,10 +109,10 @@ export const BIR_FORMS: BIRForm[] = [
   {
     formNumber: '2550M',
     title: 'Monthly Value Added Tax Declaration',
-    description: 'Monthly VAT return for VAT-registered taxpayers',
+    description: 'Optional monthly VAT return. Since January 1, 2023, VAT is filed every quarter on Form 2550Q.',
     category: 'business',
     frequency: 'monthly',
-    dueDate: '20th of following month',
+    dueDate: 'No deadline (optional)',
     applicableTo: ['VAT-registered businesses'],
     instructions: [
       'Summarize all VAT-able sales for the month',
@@ -125,18 +125,17 @@ export const BIR_FORMS: BIRForm[] = [
   },
   {
     formNumber: '2550Q',
-    title: 'Quarterly Value Added Tax Declaration',
-    description: 'Quarterly summary of monthly VAT declarations',
+    title: 'Quarterly Value Added Tax Return',
+    description: 'Quarterly VAT return for VAT-registered taxpayers',
     category: 'business',
     frequency: 'quarterly',
     dueDate: '25th day of month following quarter',
     applicableTo: ['VAT-registered businesses'],
     instructions: [
-      'Consolidate monthly VAT declarations',
+      'Total output VAT and input VAT for the quarter',
       'Reconcile with books of accounts',
       'Verify input tax claims',
-      'Submit quarterly summary',
-      'Ensure consistency with monthly filings'
+      'File the return and pay any VAT due'
     ],
     relatedForms: ['2550M']
   },
@@ -146,7 +145,7 @@ export const BIR_FORMS: BIRForm[] = [
     description: 'Quarterly percentage tax return for non-VAT registered businesses',
     category: 'business',
     frequency: 'quarterly',
-    dueDate: 'Last day of month following quarter',
+    dueDate: '25th day of month following quarter',
     applicableTo: ['Non-VAT registered businesses'],
     instructions: [
       'Compute gross quarterly sales/receipts',

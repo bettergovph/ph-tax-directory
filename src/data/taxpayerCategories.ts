@@ -58,7 +58,7 @@ export const TAXPAYER_CATEGORIES: TaxpayerCategory[] = [
             description: 'Tax on business income',
             rate: '8% or graduated rates',
             frequency: 'quarterly',
-            dueDate: 'Monthly/Quarterly'
+            dueDate: 'May 15, August 15 and November 15'
           },
           {
             type: 'Percentage Tax',
@@ -70,20 +70,20 @@ export const TAXPAYER_CATEGORIES: TaxpayerCategory[] = [
             type: 'VAT',
             description: 'For businesses with gross sales > ₱3M',
             rate: '12%',
-            frequency: 'monthly'
+            frequency: 'quarterly'
           }
         ],
-        forms: ['BIR Form 1701', 'BIR Form 2551Q', 'BIR Form 2550M'],
+        forms: ['BIR Form 1701', 'BIR Form 2551Q', 'BIR Form 2550Q'],
         deadlines: [
           {
-            description: 'Monthly VAT Declaration',
-            date: '20th of following month',
-            frequency: 'monthly',
-            form: 'BIR Form 2550M'
+            description: 'Quarterly VAT Return',
+            date: '25th day of month following quarter',
+            frequency: 'quarterly',
+            form: 'BIR Form 2550Q'
           },
           {
             description: 'Quarterly Income Tax Return',
-            date: 'Last day of month following quarter',
+            date: 'May 15, August 15 and November 15',
             frequency: 'quarterly',
             form: 'BIR Form 1701Q'
           }
@@ -129,7 +129,7 @@ export const TAXPAYER_CATEGORIES: TaxpayerCategory[] = [
         deadlines: [
           {
             description: 'Quarterly Income Tax Return',
-            date: 'Last day of month following quarter',
+            date: 'May 15, August 15 and November 15',
             frequency: 'quarterly',
             form: 'BIR Form 1701Q'
           }
@@ -171,7 +171,7 @@ export const TAXPAYER_CATEGORIES: TaxpayerCategory[] = [
         deadlines: [
           {
             description: 'Quarterly Income Tax Return',
-            date: 'Last day of month following quarter',
+            date: 'May 15, August 15 and November 15',
             frequency: 'quarterly',
             form: 'BIR Form 1701Q'
           }
@@ -220,7 +220,7 @@ export const TAXPAYER_CATEGORIES: TaxpayerCategory[] = [
             type: 'VAT',
             description: 'Value-added tax on sales',
             rate: '12%',
-            frequency: 'monthly'
+            frequency: 'quarterly'
           },
           {
             type: 'Withholding Taxes',
@@ -228,7 +228,7 @@ export const TAXPAYER_CATEGORIES: TaxpayerCategory[] = [
             frequency: 'monthly'
           }
         ],
-        forms: ['BIR Form 1702', 'BIR Form 2550M', 'BIR Form 1601C'],
+        forms: ['BIR Form 1702', 'BIR Form 2550Q', 'BIR Form 1601C'],
         deadlines: [
           {
             description: 'Annual Corporate Income Tax Return',
@@ -237,10 +237,10 @@ export const TAXPAYER_CATEGORIES: TaxpayerCategory[] = [
             form: 'BIR Form 1702'
           },
           {
-            description: 'Monthly VAT Declaration',
-            date: '20th of following month',
-            frequency: 'monthly',
-            form: 'BIR Form 2550M'
+            description: 'Quarterly VAT Return',
+            date: '25th day of month following quarter',
+            frequency: 'quarterly',
+            form: 'BIR Form 2550Q'
           }
         ],
         requirements: [
@@ -326,7 +326,7 @@ export const TAXPAYER_CATEGORIES: TaxpayerCategory[] = [
         deadlines: [
           {
             description: 'Quarterly Income Tax Return',
-            date: 'Last day of month following quarter',
+            date: 'May 15, August 15 and November 15',
             frequency: 'quarterly',
             form: 'BIR Form 1701Q'
           }
@@ -359,10 +359,10 @@ export const TAXPAYER_CATEGORIES: TaxpayerCategory[] = [
             type: 'VAT',
             description: 'For businesses with sales > ₱3M',
             rate: '12%',
-            frequency: 'monthly'
+            frequency: 'quarterly'
           }
         ],
-        forms: ['BIR Form 1701/1702', 'BIR Form 2550M'],
+        forms: ['BIR Form 1701/1702', 'BIR Form 2550Q'],
         deadlines: [
           {
             description: 'Annual Income Tax Return',
