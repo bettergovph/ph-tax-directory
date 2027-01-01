@@ -9,6 +9,7 @@ import CompensationTaxCalculator from '@/components/CompensationTaxCalculator';
 import VATCalculator from '@/components/VATCalculator';
 import CustomsDutyCalculator from '@/components/CustomsDutyCalculator';
 import FreelancerTaxCalculator from '@/components/FreelancerTaxCalculator';
+import ReportResult from '@/components/ReportResult';
 
 const calculators: Record<TaxType, React.ComponentType> = {
   compensation: CompensationTaxCalculator,
@@ -31,6 +32,7 @@ export default function TaxCalculators() {
     <>
       <TaxTypeSelector selectedType={selected} onTypeChange={(t) => navigate(`/tax-calculators/${t}`)} />
       <Calculator />
+      <ReportResult calculator={TAX_TYPES.find((t) => t.id === selected)!.name} />
     </>
   );
 }
